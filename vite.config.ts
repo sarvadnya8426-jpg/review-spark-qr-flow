@@ -12,4 +12,9 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    // Pre-bundle late-discovered deps so Vite doesn't re-optimize mid-session
+    // (which loads two React copies and crashes hooks like sonner's Toaster).
+    optimizeDeps: { include: ["sonner", "qrcode", "react", "react-dom"] },
+  },
 });

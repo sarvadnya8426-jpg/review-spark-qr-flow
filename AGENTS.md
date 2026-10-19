@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Data access goes through the browser client with RLS; admin-only cross-user reads use security-definer SQL functions guarded by has_role. Why: no server secrets needed and policies stay the single source of truth.
+- Review draft templates and validation rules live in src/lib/review.ts (pure, tested in src/test/review.test.ts). Why: keeps the public page logic testable.
