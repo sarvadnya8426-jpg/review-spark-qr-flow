@@ -50,7 +50,7 @@ function Admin() {
 
   async function toggle(r: Row) {
     const { error } = await supabase.from("businesses").update({ is_active: !r.is_active }).eq("id", r.id);
-    if (error) return toast.error("Couldn't update status.");
+    if (error) { toast.error("Couldn't update status."); return; }
     toast.success(r.is_active ? "Business deactivated" : "Business activated");
     load();
   }
@@ -58,7 +58,7 @@ function Admin() {
     if (!del) return;
     const { error } = await supabase.from("businesses").delete().eq("id", del.id);
     setDel(null);
-    if (error) return toast.error("Couldn't delete.");
+    if (error) { toast.error("Couldn't delete."); return; }
     toast.success("Business deleted");
     load();
   }
@@ -150,15 +150,15 @@ function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; 
   const [url, setUrl] = useState(row.google_review_url);
   const [busy, setBusy] = useState(false);
   async function save() {
-    if (!name.trim()) return toast.error("Name is required.");
-    if (!SLUG_RE.test(slug)) return toast.error("Slug: lowercase letters, numbers and hyphens only.");
-    if (!isValidGoogleUrl(url)) return toast.error("Google link must start with https://g.page/, https://search.google.com/ or https://maps.app.goo.gl/");
+    if (!name.trim()) { toast.error("Name is required."); return; }
+    if (!SLUG_RE.test(slug)) { toast.error("Slug: lowercase letters, numbers and hyphens only."); return; }
+    if (!isValidGoogleUrl(url)) { toast.error("Google link must start with https://g.page/, https://search.google.com/ or https://maps.app.goo.gl/"); return; }
     setBusy(true);
     const { data: free } = await supabase.rpc("slug_available", { _slug: slug, _exclude: row.id });
-    if (!free) { setBusy(false); return toast.error("That slug is taken."); }
+    if (!free) { setBusy(false); { toast.error("That slug is taken."); return; } }
     const { error } = await supabase.from("businesses").update({ name: name.trim(), slug, google_review_url: url.trim() }).eq("id", row.id);
     setBusy(false);
-    if (error) return toast.error("Couldn't save.");
+    if (error) { toast.error("Couldn't save."); return; }
     toast.success("Business updated");
     onSaved();
   }

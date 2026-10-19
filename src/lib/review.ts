@@ -127,7 +127,7 @@ export function generateReview(opts: {
   seed: number;
 }): string {
   const r = rng(opts.seed * 9973 + opts.stars * 31 + opts.words.length);
-  const pick = <T,>(arr: T[]) => arr[Math.floor(r() * arr.length)];
+  const pick = <T,>(arr: T[]): T => arr[Math.floor(r() * arr.length)] as T;
   const bank = BANKS[opts.lang];
   const mood = moodFor(opts.stars);
   const words = opts.lang === "en" ? opts.words.map((w, i) => (i === 0 ? w : w.toLowerCase())) : opts.words;

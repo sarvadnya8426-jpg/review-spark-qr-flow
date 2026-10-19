@@ -45,13 +45,13 @@ function Login() {
     if (mode === "in") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
-      if (error) return toast.error(friendly(error.message));
+      if (error) { toast.error(friendly(error.message)); return; }
       toast.success("Welcome back!");
       navigate({ to: "/dashboard" });
     } else {
       const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/dashboard` } });
       setBusy(false);
-      if (error) return toast.error(friendly(error.message));
+      if (error) { toast.error(friendly(error.message)); return; }
       if (data.session) { navigate({ to: "/dashboard" }); return; }
       setSent(true);
     }

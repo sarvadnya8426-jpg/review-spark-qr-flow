@@ -154,25 +154,25 @@ function ShopForm({ biz, userId, onSaved }: { biz: Biz | null; userId: string; o
   const [slugTouched, setSlugTouched] = useState(!!biz);
   const [url, setUrl] = useState(biz?.google_review_url ?? "");
   const [busy, setBusy] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Partial<Record<"name" | "slug" | "url", string>>>({});
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    const errs: Record<string, string> = {};
+    const errs: Partial<Record<"name" | "slug" | "url", string>> = {};
     if (!name.trim()) errs.name = "Please enter your shop name.";
     if (!SLUG_RE.test(slug)) errs.slug = "Use lowercase letters, numbers and hyphens only.";
     if (!isValidGoogleUrl(url)) errs.url = "Link must start with https://g.page/, https://search.google.com/ or https://maps.app.goo.gl/";
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setBusy(true);
-    const { data: free } = await supabase.rpc("slug_available", { _slug: slug, _exclude: biz?.id });
+    const { data: free } = await supabase.rpc("slug_available", { _slug: slug, ...(biz ? { _exclude: biz.id } : {}) });
     if (!free) { setBusy(false); setErrors({ slug: "This link name is taken. Try another." }); return; }
     const row = { name: name.trim(), slug, google_review_url: url.trim() };
     const { error } = biz
       ? await supabase.from("businesses").update(row).eq("id", biz.id)
       : await supabase.from("businesses").insert({ ...row, owner_id: userId });
     setBusy(false);
-    if (error) return toast.error("Couldn't save. Please try again.");
+    if (error) { toast.error("Couldn't save. Please try again."); return; }
     toast.success("Shop details saved");
     onSaved();
   }
@@ -201,7 +201,7 @@ function ShopForm({ biz, userId, onSaved }: { biz: Biz | null; userId: string; o
   );
 }
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+function Field({ label, error, children }: { label: string; error?: string | undefined; children: React.ReactNode }) {
   return (
     <div>
       <label className="mb-1.5 block text-sm font-medium">{label}</label>
@@ -250,21 +250,21 @@ function WordsPanel({ biz, tags, onChange, onSaved }: { biz: Biz; tags: Tag[]; o
     setBusy(true);
     const { error } = await supabase.from("businesses").update({ hidden_tag_ids: hidden }).eq("id", biz.id);
     setBusy(false);
-    if (error) return toast.error("Couldn't save words.");
+    if (error) { toast.error("Couldn't save words."); return; }
     toast.success("Words saved");
     onSaved(); onChange();
   }
   async function addWord(e: React.FormEvent) {
     e.preventDefault();
-    if (!en.trim()) return toast.error("English word is required.");
+    if (!en.trim()) { toast.error("English word is required."); return; }
     const { error } = await supabase.from("tags").insert({ business_id: biz.id, label_en: en.trim(), label_hi: hi.trim() || null, label_mr: mr.trim() || null, sort_order: 100 + custom.length });
-    if (error) return toast.error("Couldn't add word.");
+    if (error) { toast.error("Couldn't add word."); return; }
     setEn(""); setHi(""); setMr("");
     toast.success("Word added"); onSaved(); onChange();
   }
   async function remove(id: string) {
     const { error } = await supabase.from("tags").delete().eq("id", id);
-    if (error) return toast.error("Couldn't remove word.");
+    if (error) { toast.error("Couldn't remove word."); return; }
     toast.success("Word removed"); onChange();
   }
 
