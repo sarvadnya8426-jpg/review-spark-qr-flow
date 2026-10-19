@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Check, Copy, Download, ExternalLink, Info, Loader2, Plus, Trash2, Store, Printer } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Info, Loader2, Plus, Trash2, Store, Printer, MessageCircle, Mail, Crown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { AppHeader } from "@/components/app-header";
 import { Skeleton, HonestFooter } from "@/components/brand";
 import { isValidGoogleUrl, slugify, SLUG_RE } from "@/lib/review";
+import { CONTACT, daysLeft, isExpired, PLAN_LABEL, type Plan } from "@/lib/contact";
 import { downloadDataUrl, qrCardDataUrl, qrDataUrl } from "@/lib/qr";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -74,6 +75,7 @@ function Dashboard() {
         ) : (
           <>
             <Checklist steps={steps} />
+            {biz && <PlanCard biz={biz} />}
             {biz && <Stats events={events} />}
             <div className="grid gap-6 lg:grid-cols-2">
               <ShopForm biz={biz} userId={user.id} onSaved={load} />
@@ -111,6 +113,27 @@ function Checklist({ steps }: { steps: { label: string; done: boolean }[] }) {
           </li>
         ))}
       </ol>
+    </section>
+  );
+}
+
+function PlanCard({ biz }: { biz: Biz }) {
+  const left = daysLeft(biz.plan_expires_at);
+  const expired = isExpired(biz.plan_expires_at);
+  return (
+    <section className="card-premium animate-fade-up flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center gap-4">
+        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-navy text-gold-light"><Crown className="h-6 w-6" /></span>
+        <div>
+          <p className="text-sm text-muted-foreground">Your plan</p>
+          <p className="font-serif text-2xl text-navy">{PLAN_LABEL[biz.plan as Plan] ?? biz.plan}</p>
+          <p className={`text-sm ${expired ? "text-destructive" : "text-muted-foreground"}`}>{expired ? "Expired — contact us to renew" : `${left} day${left === 1 ? "" : "s"} left`}</p>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <a className="btn-gold" href={CONTACT.whatsapp} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" />Contact on WhatsApp</a>
+        <a className="btn-outline" href={CONTACT.email}><Mail className="h-4 w-4" />Email us</a>
+      </div>
     </section>
   );
 }

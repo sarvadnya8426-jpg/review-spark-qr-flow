@@ -23,6 +23,8 @@ export type Database = {
           is_active: boolean
           name: string
           owner_id: string
+          plan: string
+          plan_expires_at: string
           slug: string
         }
         Insert: {
@@ -33,6 +35,8 @@ export type Database = {
           is_active?: boolean
           name: string
           owner_id: string
+          plan?: string
+          plan_expires_at?: string
           slug: string
         }
         Update: {
@@ -43,6 +47,8 @@ export type Database = {
           is_active?: boolean
           name?: string
           owner_id?: string
+          plan?: string
+          plan_expires_at?: string
           slug?: string
         }
         Relationships: []
@@ -149,6 +155,24 @@ export type Database = {
           name: string
           owner_email: string
           owner_id: string
+          scans: number
+          slug: string
+        }[]
+      }
+      admin_businesses_v2: {
+        Args: never
+        Returns: {
+          clicks: number
+          copies: number
+          created_at: string
+          google_review_url: string
+          id: string
+          is_active: boolean
+          name: string
+          owner_email: string
+          owner_id: string
+          plan: string
+          plan_expires_at: string
           scans: number
           slug: string
         }[]
