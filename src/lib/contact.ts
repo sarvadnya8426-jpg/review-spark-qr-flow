@@ -1,6 +1,6 @@
 // Change contact details here — used by every contact button in the app.
 export const CONTACT = {
-  whatsapp: "https://wa.me/91YOUR_WHATSAPP_NUMBER?text=" + encodeURIComponent("Hi, I want to upgrade my ReviewBoost plan."),
+  whatsapp: "https://wa.me/918767415075?text=" + encodeURIComponent("Hi, I want to upgrade my ReviewBoost plan."),
   email: "mailto:sarvadnyadhole@gmail.com?subject=" + encodeURIComponent("ReviewBoost enquiry"),
   emailAddress: "sarvadnyadhole@gmail.com",
 };
