@@ -14,16 +14,159 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      businesses: {
+        Row: {
+          created_at: string
+          google_review_url: string
+          hidden_tag_ids: string[]
+          id: string
+          is_active: boolean
+          name: string
+          owner_id: string
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          google_review_url?: string
+          hidden_tag_ids?: string[]
+          id?: string
+          is_active?: boolean
+          name: string
+          owner_id: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          google_review_url?: string
+          hidden_tag_ids?: string[]
+          id?: string
+          is_active?: boolean
+          name?: string
+          owner_id?: string
+          slug?: string
+        }
+        Relationships: []
+      }
+      events: {
+        Row: {
+          business_id: string
+          created_at: string
+          id: string
+          language: string
+          type: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          id?: string
+          language?: string
+          type: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          id?: string
+          language?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tags: {
+        Row: {
+          business_id: string | null
+          id: string
+          label_en: string
+          label_hi: string | null
+          label_mr: string | null
+          sort_order: number
+        }
+        Insert: {
+          business_id?: string | null
+          id?: string
+          label_en: string
+          label_hi?: string | null
+          label_mr?: string | null
+          sort_order?: number
+        }
+        Update: {
+          business_id?: string | null
+          id?: string
+          label_en?: string
+          label_hi?: string | null
+          label_mr?: string | null
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tags_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      admin_businesses: {
+        Args: never
+        Returns: {
+          clicks: number
+          copies: number
+          created_at: string
+          google_review_url: string
+          id: string
+          is_active: boolean
+          name: string
+          owner_email: string
+          owner_id: string
+          scans: number
+          slug: string
+        }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      slug_available: {
+        Args: { _exclude?: string; _slug: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "owner"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +293,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "owner"],
+    },
   },
 } as const
