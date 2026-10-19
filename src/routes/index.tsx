@@ -1,6 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { QrCode, Languages, BarChart3, ScanLine, MousePointerClick, Send } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { QrCode, Languages, BarChart3, ScanLine, MousePointerClick, Send, Menu, X, RefreshCw, Check, MessageCircle, Mail, Star } from "lucide-react";
 import { Logo } from "@/components/brand";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { generateReview, type Lang } from "@/lib/review";
+import { CONTACT } from "@/lib/contact";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,32 +30,89 @@ const steps = [
   { icon: MousePointerClick, title: "Pick words", text: "They tap a few words and a star rating. A draft appears." },
   { icon: Send, title: "Post on Google", text: "They edit if they like, copy, and post it on Google." },
 ];
+const nav = [["how", "How it works"], ["demo", "Try it"], ["pricing", "Pricing"], ["faq", "FAQ"]] as const;
+
+const demoWords: Record<Lang, string>[] = [
+  { en: "Good quality", hi: "अच्छी क्वालिटी", mr: "चांगली गुणवत्ता" },
+  { en: "Fair prices", hi: "सही दाम", mr: "योग्य किंमत" },
+  { en: "Friendly staff", hi: "मिलनसार स्टाफ", mr: "मनमिळाऊ कर्मचारी" },
+  { en: "Fast service", hi: "तेज़ सर्विस", mr: "जलद सेवा" },
+  { en: "Wide variety", hi: "बहुत सारी वैरायटी", mr: "भरपूर व्हरायटी" },
+  { en: "Clean shop", hi: "साफ़ दुकान", mr: "स्वच्छ दुकान" },
+];
+
+const plans = [
+  { name: "Free Trial", price: "₹0", per: "14 days", featured: false, badge: null },
+  { name: "Basic", price: "₹299", per: "/month", featured: true, badge: "Most popular" },
+  { name: "Yearly", price: "₹2,499", per: "/year", featured: false, badge: "2 months free" },
+];
+const planIncludes = ["QR review page", "3 languages", "Owner dashboard", "Support"];
+
+const faqs = [
+  ["Is it allowed by Google?", "Yes. Google allows businesses to ask customers for reviews. ReviewBoost only helps customers start a draft — they edit it and post it themselves on Google. We never post for anyone, never offer rewards, and show the same flow for every star rating."],
+  ["Can customers edit the text?", "Always. The draft is only a starting point. Customers can change every word before copying it, and they post it on Google themselves."],
+  ["Do I need an app?", "No. Customers scan the QR code with their normal phone camera and the page opens in the browser. You manage everything from a website dashboard."],
+  ["Which languages?", "English, हिंदी (Hindi) and मराठी (Marathi). Customers can switch any time on the review page."],
+  ["Can I cancel anytime?", "Yes. There is no lock-in. Just message us on WhatsApp or email and we'll take care of it."],
+] as const;
+
+function useReveal() {
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>(".reveal");
+    if (!("IntersectionObserver" in window)) { els.forEach((e) => (e.dataset.shown = "true")); return; }
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { (en.target as HTMLElement).dataset.shown = "true"; io.unobserve(en.target); }
+    }), { threshold: 0.12 });
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
+}
 
 function Landing() {
+  useReveal();
+  const [open, setOpen] = useState(false);
   return (
-    <div className="min-h-screen">
-      <section className="bg-navy-hero relative overflow-hidden">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
+    <div className="min-h-screen pb-20 md:pb-0">
+      <header className="glass-header sticky top-0 z-40">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Logo light />
-          <Link to="/login" className="text-sm text-ivory/80 hover:text-gold-light">Sign in</Link>
+          <nav className="hidden items-center gap-7 text-sm text-ivory/80 md:flex">
+            {nav.map(([id, l]) => <a key={id} href={`#${id}`} className="hover:text-gold-light">{l}</a>)}
+            <Link to="/login" className="hover:text-gold-light">Sign in</Link>
+            <Link to="/login" className="btn-gold !px-5 !py-2">Get started</Link>
+          </nav>
+          <button className="text-ivory md:hidden" onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"}>
+            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
         </div>
-        <div className="mx-auto max-w-4xl px-6 pb-28 pt-16 text-center">
+        {open && (
+          <nav className="flex flex-col gap-1 px-6 pb-5 text-ivory md:hidden">
+            {nav.map(([id, l]) => <a key={id} href={`#${id}`} onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 hover:bg-ivory/10">{l}</a>)}
+            <Link to="/login" className="rounded-xl px-3 py-3 hover:bg-ivory/10">Sign in</Link>
+          </nav>
+        )}
+      </header>
+
+      <section className="bg-navy-hero relative -mt-[73px] overflow-hidden pt-[73px]">
+        <div className="hero-glow" aria-hidden />
+        <div className="relative mx-auto max-w-4xl px-6 pb-28 pt-20 text-center">
           <p className="animate-fade-up text-sm uppercase tracking-[0.25em] text-gold-light">For local shops</p>
           <h1 className="animate-fade-up mt-5 text-5xl leading-tight md:text-7xl" style={{ animationDelay: "80ms" }}>
-            Turn happy customers into <span className="text-gold-gradient italic">Google reviews</span>
+            Turn happy customers into <span className="text-gold-gradient italic">Google</span> reviews
           </h1>
           <p className="animate-fade-up mx-auto mt-6 max-w-xl text-lg text-ivory/75" style={{ animationDelay: "160ms" }}>
             A simple QR code that helps customers write an honest review in their own language — in under a minute.
           </p>
-          <div className="animate-fade-up mt-10" style={{ animationDelay: "240ms" }}>
+          <div className="animate-fade-up mt-10 flex flex-wrap justify-center gap-3" style={{ animationDelay: "240ms" }}>
             <Link to="/login" className="btn-gold px-8 py-4 text-lg">Get started</Link>
+            <a href="#demo" className="inline-flex items-center rounded-full border border-gold/50 px-8 py-4 text-lg text-ivory transition hover:bg-ivory/10">Try it live</a>
           </div>
         </div>
       </section>
 
       <section className="mx-auto -mt-14 grid max-w-6xl gap-6 px-6 md:grid-cols-3">
         {features.map((f, i) => (
-          <div key={f.title} className="card-premium animate-fade-up p-8" style={{ animationDelay: `${300 + i * 80}ms` }}>
+          <div key={f.title} className="card-premium reveal hover-lift relative p-8" style={{ transitionDelay: `${i * 90}ms` }}>
             <div className="grid h-12 w-12 place-items-center rounded-2xl bg-navy text-gold-light"><f.icon className="h-6 w-6" /></div>
             <h3 className="mt-5 text-xl text-navy">{f.title}</h3>
             <p className="mt-2 text-muted-foreground">{f.text}</p>
@@ -59,12 +120,12 @@ function Landing() {
         ))}
       </section>
 
-      <section className="mx-auto max-w-5xl px-6 py-24">
-        <h2 className="text-center text-4xl text-navy">How it works</h2>
+      <section id="how" className="mx-auto max-w-5xl scroll-mt-24 px-6 py-24">
+        <h2 className="reveal text-center text-4xl text-navy">How it works</h2>
         <div className="gold-divider mx-auto mt-4" />
         <div className="mt-14 grid gap-10 md:grid-cols-3">
           {steps.map((s, i) => (
-            <div key={s.title} className="text-center">
+            <div key={s.title} className="reveal hover-lift rounded-3xl p-4 text-center" style={{ transitionDelay: `${i * 90}ms` }}>
               <div className="mx-auto grid h-16 w-16 place-items-center rounded-full btn-gold !p-0 font-serif text-2xl">{i + 1}</div>
               <h3 className="mt-5 flex items-center justify-center gap-2 text-xl text-navy"><s.icon className="h-5 w-5 text-gold" />{s.title}</h3>
               <p className="mt-2 text-muted-foreground">{s.text}</p>
@@ -73,12 +134,131 @@ function Landing() {
         </div>
       </section>
 
+      <Demo />
+      <Pricing />
+
+      <section id="faq" className="mx-auto max-w-3xl scroll-mt-24 px-6 py-24">
+        <h2 className="reveal text-center text-4xl text-navy">Questions</h2>
+        <div className="gold-divider mx-auto mt-4" />
+        <Accordion type="single" collapsible className="card-premium reveal mt-10 px-6">
+          {faqs.map(([q, a], i) => (
+            <AccordionItem key={q} value={`q${i}`} className="border-border last:border-0">
+              <AccordionTrigger className="text-left font-serif text-lg text-navy hover:no-underline">{q}</AccordionTrigger>
+              <AccordionContent className="text-base text-muted-foreground">{a}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </section>
+
+      <section id="contact" className="mx-auto max-w-4xl scroll-mt-24 px-6 pb-24">
+        <h2 className="reveal text-center text-4xl text-navy">Contact us</h2>
+        <div className="gold-divider mx-auto mt-4" />
+        <div className="mt-10 grid gap-6 sm:grid-cols-2">
+          <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="card-premium reveal hover-lift block p-8">
+            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-navy text-gold-light"><MessageCircle className="h-6 w-6" /></div>
+            <h3 className="mt-5 text-xl text-navy">WhatsApp</h3>
+            <p className="mt-2 text-muted-foreground">Chat with us for plans, setup help or questions.</p>
+          </a>
+          <a href={CONTACT.email} className="card-premium reveal hover-lift block p-8" style={{ transitionDelay: "90ms" }}>
+            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-navy text-gold-light"><Mail className="h-6 w-6" /></div>
+            <h3 className="mt-5 text-xl text-navy">Email</h3>
+            <p className="mt-2 break-all text-muted-foreground">{CONTACT.emailAddress}</p>
+          </a>
+        </div>
+      </section>
+
+      <section className="px-6 pb-24">
+        <div className="bg-navy-hero reveal relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] px-8 py-16 text-center">
+          <div className="hero-glow" aria-hidden />
+          <h2 className="relative text-4xl md:text-5xl">Start collecting <span className="text-gold-gradient italic">honest</span> reviews today</h2>
+          <p className="relative mx-auto mt-4 max-w-lg text-ivory/75">Set up your shop in minutes. 14 days free, no card needed.</p>
+          <Link to="/login" className="btn-gold relative mt-8 px-8 py-4 text-lg">Start free trial</Link>
+        </div>
+      </section>
+
       <footer className="bg-navy-hero">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-10 md:flex-row">
           <Logo light />
-          <p className="text-sm text-ivory/60">Please write an honest review. © {new Date().getFullYear()} ReviewBoost</p>
+          <p className="text-center text-sm text-ivory/60">
+            Please write an honest review. · <a href={CONTACT.email} className="hover:text-gold-light">{CONTACT.emailAddress}</a> · © {new Date().getFullYear()} ReviewBoost
+          </p>
         </div>
       </footer>
+
+      <div className="glass-header fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t px-4 py-3 md:hidden">
+        <Link to="/login" className="btn-gold flex-1 !py-3">Get started</Link>
+        <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-gold/50 py-3 font-semibold text-ivory"><MessageCircle className="h-4 w-4" />WhatsApp us</a>
+      </div>
     </div>
+  );
+}
+
+function Demo() {
+  const [lang, setLang] = useState<Lang>("en");
+  const [sel, setSel] = useState<number[]>([0, 2, 3]);
+  const [seed, setSeed] = useState(1);
+  const ref = useRef<HTMLParagraphElement>(null);
+  const draft = generateReview({ lang, shop: lang === "en" ? "Sharma General Store" : lang === "hi" ? "शर्मा जनरल स्टोर" : "शर्मा जनरल स्टोअर", words: sel.map((i) => demoWords[i]![lang]), stars: 5, length: "short", seed });
+  const toggle = (i: number) => setSel(sel.includes(i) ? sel.filter((x) => x !== i) : sel.length >= 4 ? sel : [...sel, i]);
+  return (
+    <section id="demo" className="scroll-mt-24 bg-muted/50 px-6 py-24">
+      <div className="mx-auto max-w-3xl">
+        <h2 className="reveal text-center text-4xl text-navy">Try it live</h2>
+        <div className="gold-divider mx-auto mt-4" />
+        <p className="reveal mt-4 text-center text-muted-foreground">This is what your customers see. Tap 3 to 4 words.</p>
+        <div className="card-premium reveal mt-10 p-6 md:p-8">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex gap-1 text-gold">{[0, 1, 2, 3, 4].map((i) => <Star key={i} className="h-5 w-5 fill-current" />)}</div>
+            <div className="rounded-full bg-muted p-1 text-sm">
+              {(["en", "hi", "mr"] as const).map((l) => (
+                <button key={l} onClick={() => setLang(l)} lang={l} className={`rounded-full px-3 py-1.5 transition-all ${lang === l ? "bg-card text-navy shadow" : "text-muted-foreground"}`}>
+                  {l === "en" ? "EN" : l === "hi" ? "हिंदी" : "मराठी"}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="mt-5 flex flex-wrap gap-2" lang={lang}>
+            {demoWords.map((w, i) => (
+              <button key={w.en} className="chip" data-selected={sel.includes(i)} onClick={() => toggle(i)}>
+                {sel.includes(i) && <Check className="h-3.5 w-3.5" />}{w[lang]}
+              </button>
+            ))}
+          </div>
+          <div className="mt-5 rounded-2xl border border-border bg-ivory p-4">
+            <p ref={ref} lang={lang} className="min-h-16 text-ink">{draft}</p>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-muted-foreground">Demo only — customers always edit and post themselves.</p>
+            <button className="btn-outline" onClick={() => setSeed(seed + 1)}><RefreshCw className="h-4 w-4" />Regenerate</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Pricing() {
+  return (
+    <section id="pricing" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-24">
+      <h2 className="reveal text-center text-4xl text-navy">Simple pricing</h2>
+      <div className="gold-divider mx-auto mt-4" />
+      <div className="mt-14 grid items-center gap-6 md:grid-cols-3">
+        {plans.map((p, i) => (
+          <div key={p.name} className={`card-premium reveal hover-lift relative overflow-hidden p-8 ${p.featured ? "border-2 !border-gold md:scale-105 md:py-10" : ""}`} style={{ transitionDelay: `${i * 90}ms` }}>
+            {p.featured && <div className="btn-gold absolute right-[-42px] top-5 w-40 rotate-45 !rounded-none !py-1 text-xs">{p.badge}</div>}
+            {!p.featured && p.badge && <span className="absolute right-5 top-5 rounded-full bg-navy px-3 py-1 text-xs font-semibold text-gold-light">{p.badge}</span>}
+            <h3 className="text-xl text-navy">{p.name}</h3>
+            <p className="mt-4"><span className="font-serif text-5xl text-navy">{p.price}</span> <span className="text-muted-foreground">{p.per}</span></p>
+            <ul className="mt-6 space-y-2">
+              {planIncludes.map((f) => <li key={f} className="flex items-center gap-2"><Check className="h-4 w-4 text-gold" />{f}</li>)}
+            </ul>
+            <div className="mt-8 flex flex-col gap-2">
+              <Link to="/login" className={p.featured ? "btn-gold" : "btn-outline"}>Start free trial</Link>
+              <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="btn-outline"><MessageCircle className="h-4 w-4" />Contact on WhatsApp</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
