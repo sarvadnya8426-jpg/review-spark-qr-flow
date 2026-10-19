@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { isValidGoogleUrl, SLUG_RE } from "@/lib/review";
+import { isExpired, PLAN_LABEL, type Plan } from "@/lib/contact";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async ({ context }) => {
@@ -19,8 +20,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: Admin,
 });
 
-type Row = { id: string; owner_email: string | null; slug: string; name: string; google_review_url: string; is_active: boolean; created_at: string; scans: number; copies: number; clicks: number };
-type SortKey = "name" | "owner_email" | "slug" | "scans" | "copies" | "clicks" | "is_active" | "created_at";
+type Row = { id: string; owner_email: string | null; slug: string; name: string; google_review_url: string; is_active: boolean; created_at: string; plan: string; plan_expires_at: string; scans: number; copies: number; clicks: number };
+type SortKey = "name" | "owner_email" | "slug" | "scans" | "copies" | "clicks" | "is_active" | "created_at" | "plan" | "plan_expires_at";
 
 function Admin() {
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -30,7 +31,7 @@ function Admin() {
   const [del, setDel] = useState<Row | null>(null);
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc("admin_businesses");
+    const { data, error } = await supabase.rpc("admin_businesses_v2");
     if (error) { toast.error("Couldn't load businesses."); setRows([]); return; }
     setRows((data ?? []).map((r) => ({ ...r, scans: Number(r.scans), copies: Number(r.copies), clicks: Number(r.clicks) })));
   }, []);
@@ -63,9 +64,9 @@ function Admin() {
     load();
   }
   function exportCsv() {
-    const head = ["Name", "Owner email", "Slug", "Scans", "Copies", "Google clicks", "Status", "Created"];
+    const head = ["Name", "Owner email", "Slug", "Scans", "Copies", "Google clicks", "Status", "Plan", "Expires", "Created"];
     const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const lines = [head, ...view.map((r) => [r.name, r.owner_email, r.slug, r.scans, r.copies, r.clicks, r.is_active ? "Active" : "Inactive", r.created_at.slice(0, 10)])].map((l) => l.map(esc).join(","));
+    const lines = [head, ...view.map((r) => [r.name, r.owner_email, r.slug, r.scans, r.copies, r.clicks, r.is_active ? "Active" : "Inactive", r.plan, r.plan_expires_at.slice(0, 10), r.created_at.slice(0, 10)])].map((l) => l.map(esc).join(","));
     const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
     const a = document.createElement("a"); a.href = url; a.download = "reviewboost-businesses.csv"; a.click(); URL.revokeObjectURL(url);
   }
@@ -102,7 +103,7 @@ function Admin() {
             ) : (
               <table className="w-full text-sm">
                 <thead className="text-muted-foreground"><tr className="border-b border-border">
-                  <Th k="name">Name</Th><Th k="owner_email">Owner</Th><Th k="slug">Slug</Th><Th k="scans">Scans</Th><Th k="copies">Copies</Th><Th k="clicks">Clicks</Th><Th k="is_active">Status</Th><Th k="created_at">Created</Th><th />
+                  <Th k="name">Name</Th><Th k="owner_email">Owner</Th><Th k="slug">Slug</Th><Th k="scans">Scans</Th><Th k="copies">Copies</Th><Th k="clicks">Clicks</Th><Th k="is_active">Status</Th><Th k="plan">Plan</Th><Th k="plan_expires_at">Expires</Th><Th k="created_at">Created</Th><th />
                 </tr></thead>
                 <tbody>
                   {view.map((r) => (
@@ -112,6 +113,8 @@ function Admin() {
                       <td className="px-3 py-3 text-muted-foreground">{r.slug}</td>
                       <td className="px-3 py-3">{r.scans}</td><td className="px-3 py-3">{r.copies}</td><td className="px-3 py-3">{r.clicks}</td>
                       <td className="px-3 py-3"><div className="flex items-center gap-2"><Switch checked={r.is_active} onCheckedChange={() => toggle(r)} aria-label="Active" /><span className="text-xs">{r.is_active ? "Active" : "Off"}</span></div></td>
+                      <td className="px-3 py-3">{PLAN_LABEL[r.plan as Plan] ?? r.plan}</td>
+                      <td className="px-3 py-3"><div className="flex items-center gap-2 whitespace-nowrap">{new Date(r.plan_expires_at).toLocaleDateString()}{isExpired(r.plan_expires_at) && <span className="rounded-full bg-destructive px-2 py-0.5 text-xs font-semibold text-destructive-foreground">Expired</span>}</div></td>
                       <td className="px-3 py-3 text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</td>
                       <td className="px-3 py-3"><div className="flex gap-1">
                         <a href={`/r/${r.slug}`} target="_blank" rel="noreferrer" className="btn-outline !p-2" aria-label="Open page"><ExternalLink className="h-4 w-4" /></a>
@@ -148,15 +151,18 @@ function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; 
   const [name, setName] = useState(row.name);
   const [slug, setSlug] = useState(row.slug);
   const [url, setUrl] = useState(row.google_review_url);
+  const [plan, setPlan] = useState<Plan>(row.plan as Plan);
+  const [exp, setExp] = useState(row.plan_expires_at.slice(0, 10));
   const [busy, setBusy] = useState(false);
   async function save() {
+    if (!exp) { toast.error("Please choose an expiry date."); return; }
     if (!name.trim()) { toast.error("Name is required."); return; }
     if (!SLUG_RE.test(slug)) { toast.error("Slug: lowercase letters, numbers and hyphens only."); return; }
     if (!isValidGoogleUrl(url)) { toast.error("Google link must start with https://g.page/, https://search.google.com/ or https://maps.app.goo.gl/"); return; }
     setBusy(true);
     const { data: free } = await supabase.rpc("slug_available", { _slug: slug, _exclude: row.id });
     if (!free) { setBusy(false); { toast.error("That slug is taken."); return; } }
-    const { error } = await supabase.from("businesses").update({ name: name.trim(), slug, google_review_url: url.trim() }).eq("id", row.id);
+    const { error } = await supabase.from("businesses").update({ name: name.trim(), slug, google_review_url: url.trim(), plan, plan_expires_at: new Date(`${exp}T23:59:59`).toISOString() }).eq("id", row.id);
     setBusy(false);
     if (error) { toast.error("Couldn't save."); return; }
     toast.success("Business updated");
@@ -170,6 +176,16 @@ function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; 
           <input className="input-ivory" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" />
           <input className="input-ivory" value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase())} placeholder="slug" />
           <input className="input-ivory" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Google review link" />
+          <div className="grid grid-cols-2 gap-3">
+            <label className="text-sm">Plan
+              <select className="input-ivory mt-1" value={plan} onChange={(e) => setPlan(e.target.value as Plan)}>
+                {(Object.keys(PLAN_LABEL) as Plan[]).map((p) => <option key={p} value={p}>{PLAN_LABEL[p]}</option>)}
+              </select>
+            </label>
+            <label className="text-sm">Expires on
+              <input type="date" className="input-ivory mt-1" value={exp} onChange={(e) => setExp(e.target.value)} />
+            </label>
+          </div>
           <button className="btn-gold w-full" onClick={save} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save</button>
         </div>
       </DialogContent>
