@@ -27,6 +27,7 @@ const setFlag = (id: string, k: string) => localStorage.setItem(`rb:${id}:${k}`,
 function Dashboard() {
   const { user } = Route.useRouteContext();
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [biz, setBiz] = useState<Biz | null>(null);
   const [tags, setTags] = useState<Tag[]>([]);
   const [events, setEvents] = useState<Ev[]>([]);
@@ -34,14 +35,18 @@ function Dashboard() {
   const rerender = () => force((n) => n + 1);
 
   const load = useCallback(async () => {
-    const { data: b } = await supabase.from("businesses").select("*").eq("owner_id", user.id).maybeSingle();
+    setLoadError(false);
+    const { data: b, error: businessError } = await supabase.from("businesses").select("*").eq("owner_id", user.id).maybeSingle();
+    if (businessError) { setLoadError(true); setLoading(false); return; }
     setBiz(b);
     const tagQ = supabase.from("tags").select("*").order("sort_order");
-    const { data: t } = b ? await tagQ.or(`business_id.is.null,business_id.eq.${b.id}`) : await tagQ.is("business_id", null);
+    const { data: t, error: tagError } = b ? await tagQ.or(`business_id.is.null,business_id.eq.${b.id}`) : await tagQ.is("business_id", null);
+    if (tagError) { setLoadError(true); setLoading(false); return; }
     setTags(t ?? []);
     if (b) {
       const since = new Date(Date.now() - 30 * 864e5).toISOString();
-      const { data: e } = await supabase.from("events").select("type,created_at").eq("business_id", b.id).gte("created_at", since).limit(10000);
+      const { data: e, error: eventError } = await supabase.from("events").select("type,created_at").eq("business_id", b.id).gte("created_at", since).limit(10000);
+      if (eventError) { setLoadError(true); setLoading(false); return; }
       setEvents(e ?? []);
     }
     setLoading(false);
@@ -74,7 +79,9 @@ function Dashboard() {
           <p className="mt-1 text-muted-foreground">{biz ? "Here's how your review page is doing." : "Let's set up your shop in a few minutes."}</p></div>
           {biz && <span className="panel-status" data-active={biz.is_active}>{biz.is_active ? "Review page active" : "Review page inactive"}</span>}
         </div>
-        {loading ? (
+        {loadError ? (
+          <div role="alert" className="border border-border rounded-lg bg-card p-8 text-center"><Store className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><h2>Couldn't load your workspace</h2><p className="mt-2 text-sm text-muted-foreground">Your shop details are safe. Please try again.</p><Button className="btn-gold mt-4" onClick={load}>Try again</Button></div>
+        ) : loading ? (
           <div className="grid gap-6 md:grid-cols-2"><Skeleton className="h-64" /><Skeleton className="h-64" /><Skeleton className="h-48 md:col-span-2" /></div>
         ) : (
           <>

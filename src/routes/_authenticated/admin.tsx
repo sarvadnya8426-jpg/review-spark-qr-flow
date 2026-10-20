@@ -27,14 +27,16 @@ type SortKey = "name" | "owner_email" | "slug" | "scans" | "copies" | "clicks" |
 
 function Admin() {
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<{ k: SortKey; dir: 1 | -1 }>({ k: "created_at", dir: -1 });
   const [edit, setEdit] = useState<Row | null>(null);
   const [del, setDel] = useState<Row | null>(null);
 
   const load = useCallback(async () => {
+    setLoadError(false);
     const { data, error } = await supabase.rpc("admin_businesses_v2");
-    if (error) { toast.error("Couldn't load businesses."); setRows([]); return; }
+    if (error) { toast.error("Couldn't load businesses."); setLoadError(true); setRows([]); return; }
     setRows((data ?? []).map((r) => ({ ...r, scans: Number(r.scans), copies: Number(r.copies), clicks: Number(r.clicks) })));
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -100,10 +102,12 @@ function Admin() {
           </div>
           </div>
           <div className="overflow-x-auto">
-            {!rows ? (
+            {loadError ? (
+              <div role="alert" className="p-10 text-center"><Store className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><h2>Couldn't load businesses</h2><p className="mt-2 text-sm text-muted-foreground">Please try again to see current data.</p><Button className="btn-gold mt-4" onClick={load}>Try again</Button></div>
+            ) : !rows ? (
               <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-12" />)}</div>
             ) : view.length === 0 ? (
-              <p className="py-12 text-center text-muted-foreground">No businesses found.</p>
+              <div className="py-12 text-center"><Store className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><h2>{q ? "No matching businesses" : "No businesses yet"}</h2><p className="mt-2 text-sm text-muted-foreground">{q ? "Try a different shop name, page link or email." : "Businesses will appear here when owners set up their shops."}</p>{q && <Button variant="outline" className="mt-4" onClick={() => setQ("")}>Clear search</Button>}</div>
             ) : (
               <table className="w-full text-sm">
                 <thead className="text-muted-foreground"><tr className="border-b border-border">
