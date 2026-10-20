@@ -20,7 +20,7 @@ export default function AuthButton() {
       return;
     }
 
-    const path = currentUser.user_metadata?.avatar_path;
+    const path = currentUser.user_metadata?.["avatar_path"];
 
     if (
       typeof path !== "string" ||
@@ -109,8 +109,8 @@ export default function AuthButton() {
   }
 
   const initial = (
-    user.user_metadata?.full_name ||
-    user.user_metadata?.name ||
+    user.user_metadata?.["full_name"] ||
+    user.user_metadata?.["name"] ||
     user.email ||
     "U"
   )
@@ -170,8 +170,8 @@ export default function AuthButton() {
 
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">
-                {user.user_metadata?.full_name ||
-                  user.user_metadata?.name ||
+                {user.user_metadata?.["full_name"] ||
+                  user.user_metadata?.["name"] ||
                   "My profile"}
               </p>
               <p className="truncate text-xs text-slate-500">
