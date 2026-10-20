@@ -263,9 +263,10 @@ function Landing() {
             className="animate-fade-up mx-auto mt-6 max-w-xl text-lg text-ivory/75"
             style={{ animationDelay: "160ms" }}
           >
-            A simple QR code that helps customers write an honest review in
-            their own language — in under a minute.
+            Branded QR codes with pre-written, editable review suggestions that make Google reviews easier to write and share. Track every scan, copy, and review-page visit from one beautiful dashboard.
           </p>
+
+          
 
           <div
             className="animate-fade-up mt-10 flex flex-wrap justify-center gap-3"

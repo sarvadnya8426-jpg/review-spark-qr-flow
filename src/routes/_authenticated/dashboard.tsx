@@ -10,7 +10,13 @@ import { AppHeader } from "@/components/app-header";
 import { Skeleton, HonestFooter } from "@/components/brand";
 import { isValidGoogleUrl, slugify, SLUG_RE } from "@/lib/review";
 import { CONTACT, daysLeft, isExpired, PLAN_LABEL, type Plan } from "@/lib/contact";
-import { downloadDataUrl, qrCardDataUrl, qrDataUrl } from "@/lib/qr";
+import {
+  downloadDataUrl,
+  qrCardDataUrl,
+  qrDataUrl,
+  QR_CARD_TEMPLATES,
+  type QrCardTemplate,
+} from "@/lib/qr";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Business Dashboard — ReviewBoost" }, { name: "description", content: "Manage your shop, review words, QR code and review activity with ReviewBoost." }, { property: "og:title", content: "Business Dashboard — ReviewBoost" }, { property: "og:description", content: "Your shop details, review activity and QR tools in one workspace." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -85,7 +91,9 @@ function Dashboard() {
           <div className="grid gap-6 md:grid-cols-2"><Skeleton className="h-64" /><Skeleton className="h-64" /><Skeleton className="h-48 md:col-span-2" /></div>
         ) : (
           <>
-            <Checklist steps={steps} />
+           {!steps.every((step) => step.done) && (
+  <Checklist steps={steps} />
+)}
             {biz && <PlanCard biz={biz} />}
             {biz && <Stats events={events} />}
             <div className="grid gap-6 lg:grid-cols-2">
@@ -245,33 +253,270 @@ function Field({ label, error, children }: { label: string; error?: string | und
   );
 }
 
-function QrPanel({ biz, link, onAction }: { biz: Biz; link: string; onAction: (k: string) => void }) {
+
+function QrPanel({
+  biz,
+  link,
+  onAction,
+}: {
+  biz: Biz;
+  link: string;
+  onAction: (k: string) => void;
+}) {
   const [qr, setQr] = useState("");
-  useEffect(() => { qrDataUrl(link).then(setQr); }, [link]);
+  const [showTemplates, setShowTemplates] = useState(false);
+  const [selected, setSelected] = useState<QrCardTemplate>("premium-gold");
+  const [previews, setPreviews] = useState<Partial<Record<QrCardTemplate, string>>>({});
+  const [generating, setGenerating] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    qrDataUrl(link).then((url) => {
+      if (!cancelled) setQr(url);
+    }).catch(() => {
+      if (!cancelled) toast.error("Couldn't generate the QR code.");
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [link]);
+
+  useEffect(() => {
+    if (!showTemplates) return;
+
+    let cancelled = false;
+
+    async function makePreviews() {
+      try {
+        const entries = await Promise.all(
+          QR_CARD_TEMPLATES.map(async (template) => {
+            const url = await qrCardDataUrl(biz.name, link, template.id);
+            return [template.id, url] as const;
+          }),
+        );
+
+        if (!cancelled) {
+          setPreviews(Object.fromEntries(entries));
+        }
+      } catch {
+        if (!cancelled) toast.error("Couldn't create card previews.");
+      }
+    }
+
+    void makePreviews();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [showTemplates, biz.name, link]);
+
   async function copyLink() {
-    try { await navigator.clipboard.writeText(link); toast.success("Link copied"); } catch { toast.error("Couldn't copy. Please copy it manually."); }
+    try {
+      await navigator.clipboard.writeText(link);
+      toast.success("Link copied");
+    } catch {
+      toast.error("Couldn't copy. Please copy it manually.");
+    }
   }
+
+  async function downloadSelected() {
+    setGenerating(true);
+
+    try {
+      const image =
+        previews[selected] ??
+        (await qrCardDataUrl(biz.name, link, selected));
+
+      downloadDataUrl(image, `${biz.slug}-${selected}-qr-card.png`);
+      onAction("qr");
+      setShowTemplates(false);
+      toast.success(`${QR_CARD_TEMPLATES.find((t) => t.id === selected)?.name} card downloaded`);
+    } catch {
+      toast.error("Couldn't download the QR card. Please try again.");
+    } finally {
+      setGenerating(false);
+    }
+  }
+
   return (
     <section id="qr-code" className="card-premium animate-fade-up p-6">
       <h2 className="text-xl text-navy">Your QR code</h2>
+
       <div className="mt-4 flex flex-col items-center gap-5 xl:flex-row xl:items-start">
-        {qr ? <img src={qr} alt="QR code for your review page" className="h-44 w-44 rounded-2xl border border-border" /> : <Skeleton className="h-44 w-44" />}
+        {qr ? (
+          <img
+            src={qr}
+            alt="QR code for your review page"
+            className="h-44 w-44 rounded-2xl border border-border"
+          />
+        ) : (
+          <Skeleton className="h-44 w-44" />
+        )}
+
         <div className="w-full space-y-3">
           <div className="flex items-center gap-2 rounded-xl bg-muted p-2 pl-3 text-sm">
             <span className="truncate">{link}</span>
-            <Button variant="ghost" onClick={copyLink} className="btn-outline ml-auto !px-3 !py-1.5" aria-label="Copy link"><Copy className="h-4 w-4" /></Button>
+            <Button
+              variant="ghost"
+              onClick={copyLink}
+              className="btn-outline ml-auto !px-3 !py-1.5"
+              aria-label="Copy link"
+            >
+              <Copy className="h-4 w-4" />
+            </Button>
           </div>
+
           <div className="flex flex-wrap gap-2">
-            <Button variant="ghost" className="btn-gold" onClick={() => { downloadDataUrl(qr, `${biz.slug}-qr.png`); onAction("qr"); }} disabled={!qr}><Download className="h-4 w-4" />Download QR</Button>
-            <Button variant="ghost" className="btn-outline" onClick={async () => { downloadDataUrl(await qrCardDataUrl(biz.name, link), `${biz.slug}-qr-card.png`); onAction("qr"); }}><Printer className="h-4 w-4" />Download QR card</Button>
-            <a className="btn-outline" href={`/r/${biz.slug}`} target="_blank" rel="noreferrer" onClick={() => onAction("test")}><ExternalLink className="h-4 w-4" />Preview my page</a>
+            <Button
+              variant="ghost"
+              className="btn-gold"
+              onClick={() => {
+                if (!qr) return;
+                downloadDataUrl(qr, `${biz.slug}-qr.png`);
+                onAction("qr");
+              }}
+              disabled={!qr}
+            >
+              <Download className="h-4 w-4" />
+              Download QR
+            </Button>
+
+            <Button
+              variant="ghost"
+              className="btn-outline"
+              onClick={() => setShowTemplates(true)}
+            >
+              <Printer className="h-4 w-4" />
+              Choose QR card design
+            </Button>
+
+            <a
+              className="btn-outline"
+              href={`/r/${biz.slug}`}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => onAction("test")}
+            >
+              <ExternalLink className="h-4 w-4" />
+              Preview my page
+            </a>
           </div>
-          {!biz.is_active && <p className="text-sm text-destructive">Your page is currently turned off by an admin.</p>}
+
+          {!biz.is_active && (
+            <p className="text-sm text-destructive">
+              Your page is currently turned off by an admin.
+            </p>
+          )}
         </div>
       </div>
+
+      {showTemplates && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="qr-template-title"
+        >
+          <div className="my-auto w-full max-w-5xl rounded-2xl bg-background p-5 shadow-2xl sm:p-7">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h3 id="qr-template-title" className="text-2xl text-navy">
+                  Choose your QR card design
+                </h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Select a design for {biz.name}. Your QR code links to your review page.
+                </p>
+              </div>
+
+              <Button
+                variant="ghost"
+                className="btn-outline"
+                onClick={() => setShowTemplates(false)}
+              >
+                Close
+              </Button>
+            </div>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {QR_CARD_TEMPLATES.map((template) => {
+                const active = selected === template.id;
+                const preview = previews[template.id];
+
+                return (
+                  <button
+                    key={template.id}
+                    type="button"
+                    onClick={() => setSelected(template.id)}
+                    aria-pressed={active}
+                    className={`overflow-hidden rounded-xl border-2 text-left transition ${
+                      active
+                        ? "border-amber-500 ring-2 ring-amber-500/20"
+                        : "border-border hover:border-amber-300"
+                    }`}
+                  >
+                    <div className="relative bg-muted p-3">
+                      {preview ? (
+                        <img
+                          src={preview}
+                          alt={`${template.name} preview for ${biz.name}`}
+                          className="mx-auto max-h-64 w-auto rounded-md object-contain shadow"
+                        />
+                      ) : (
+                        <div className="grid h-64 place-items-center">
+                          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                        </div>
+                      )}
+
+                      {active && (
+                        <span className="absolute right-5 top-5 flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-emerald-700 shadow">
+                          <Check className="h-3.5 w-3.5" />
+                          Selected
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="p-3">
+                      <p className="font-semibold text-foreground">{template.name}</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {template.description}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-border pt-5">
+              <Button
+                variant="ghost"
+                className="btn-outline"
+                onClick={() => setShowTemplates(false)}
+              >
+                Cancel
+              </Button>
+
+              <Button
+                className="btn-gold"
+                onClick={downloadSelected}
+                disabled={generating}
+              >
+                {generating ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )}
+                Download selected PNG
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
+
 
 function WordsPanel({ biz, tags, onChange, onSaved }: { biz: Biz; tags: Tag[]; onChange: () => void; onSaved: () => void }) {
   const defaults = tags.filter((t) => !t.business_id);
