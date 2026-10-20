@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
-import { ChevronDown, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 
 const BUCKET = "user-avatars";
 
@@ -70,6 +70,8 @@ export default function AuthButton() {
       window.setTimeout(() => {
         if (active) void loadAvatar(currentUser);
       }, 0);
+
+      setLoading(false);
     });
 
     return () => {

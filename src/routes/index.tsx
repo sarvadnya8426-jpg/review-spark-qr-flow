@@ -17,6 +17,7 @@ import {
   Star,
 } from "lucide-react";
 import { Logo } from "@/components/brand";
+import AuthButton from "@/components/AuthButton";
 import {
   Accordion,
   AccordionContent,
@@ -203,9 +204,7 @@ function Landing() {
               </a>
             ))}
 
-            <Link to="/login" className="hover:text-gold-light">
-              Sign in
-            </Link>
+            <AuthButton />
 
             <Link to="/login" className="btn-gold !px-5 !py-2">
               Get started
@@ -238,12 +237,9 @@ function Landing() {
               </a>
             ))}
 
-            <Link
-              to="/login"
-              className="rounded-xl px-3 py-3 hover:bg-ivory/10"
-            >
-              Sign in
-            </Link>
+            <div className="px-3 py-3">
+              <AuthButton />
+            </div>
           </nav>
         )}
       </header>
@@ -339,7 +335,11 @@ function Landing() {
       >
         <h2 className="reveal text-center text-4xl text-navy">Questions</h2>
         <div className="gold-divider mx-auto mt-4" />
-        <Accordion type="single" collapsible className="card-premium reveal mt-10 px-6">
+        <Accordion
+          type="single"
+          collapsible
+          className="card-premium reveal mt-10 px-6"
+        >
           {faqs.map(([q, a], i) => (
             <AccordionItem
               key={q}
