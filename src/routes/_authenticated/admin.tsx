@@ -1,8 +1,10 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ArrowUpDown, Download, ExternalLink, Pencil, Search, Trash2, Loader2 } from "lucide-react";
+import { ArrowUpDown, Download, ExternalLink, Pencil, Search, Trash2, Loader2, Store, ScanLine, Copy, MousePointerClick } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import "@/components/dashboard/panels.css";
+import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/app-header";
 import { Skeleton } from "@/components/brand";
 import { Switch } from "@/components/ui/switch";
@@ -16,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
     const { data } = await supabase.from("user_roles").select("role").eq("user_id", context.user.id).eq("role", "admin");
     if (!data?.length) throw redirect({ to: "/dashboard" });
   },
-  head: () => ({ meta: [{ title: "Admin — ReviewBoost" }, { name: "description", content: "Manage all businesses." }] }),
+  head: () => ({ meta: [{ title: "Super Admin — ReviewBoost" }, { name: "description", content: "Manage ReviewBoost businesses, plans and platform activity." }, { property: "og:title", content: "Super Admin — ReviewBoost" }, { property: "og:description", content: "Business management and real platform activity for ReviewBoost administrators." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Admin,
 });
 
@@ -25,14 +27,16 @@ type SortKey = "name" | "owner_email" | "slug" | "scans" | "copies" | "clicks" |
 
 function Admin() {
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<{ k: SortKey; dir: 1 | -1 }>({ k: "created_at", dir: -1 });
   const [edit, setEdit] = useState<Row | null>(null);
   const [del, setDel] = useState<Row | null>(null);
 
   const load = useCallback(async () => {
+    setLoadError(false);
     const { data, error } = await supabase.rpc("admin_businesses_v2");
-    if (error) { toast.error("Couldn't load businesses."); setRows([]); return; }
+    if (error) { toast.error("Couldn't load businesses."); setLoadError(true); setRows([]); return; }
     setRows((data ?? []).map((r) => ({ ...r, scans: Number(r.scans), copies: Number(r.copies), clicks: Number(r.clicks) })));
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -73,33 +77,37 @@ function Admin() {
 
   const Th = ({ k, children }: { k: SortKey; children: React.ReactNode }) => (
     <th className="px-3 py-3 text-left font-medium">
-      <button className="inline-flex items-center gap-1 hover:text-navy" onClick={() => setSort({ k, dir: sort.k === k ? (-sort.dir as 1 | -1) : 1 })}>{children}<ArrowUpDown className="h-3 w-3" /></button>
+      <Button variant="ghost" className="inline-flex items-center gap-1 hover:text-navy" onClick={() => setSort({ k, dir: sort.k === k ? (-sort.dir as 1 | -1) : 1 })}>{children}<ArrowUpDown className="h-3 w-3" /></Button>
     </th>
   );
 
   return (
-    <div className="min-h-screen">
-      <AppHeader />
+    <div className="dashboard-theme min-h-screen">
+      <AppHeader panel="admin" />
       <main className="mx-auto max-w-7xl space-y-6 px-5 py-8">
-        <h1 className="animate-fade-up text-4xl text-navy">Admin</h1>
+        <div className="animate-fade-up"><p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Platform management</p><h1 className="text-4xl text-navy">Super Admin</h1><p className="mt-2 text-sm text-muted-foreground">Businesses, plans and review activity.</p></div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {([["Businesses", totals.b], ["Scans", totals.s], ["Copies", totals.c], ["Google clicks", totals.k]] as const).map(([l, v], i) => (
-            <div key={l} className="card-premium animate-fade-up p-5" style={{ animationDelay: `${i * 60}ms` }}>
-              <p className="text-sm text-muted-foreground">{l}</p>
+          {([["Businesses", totals.b, Store], ["Scans", totals.s, ScanLine], ["Copies", totals.c, Copy], ["Google clicks", totals.k, MousePointerClick]] as const).map(([l, v, Icon], i) => (
+            <div key={l} className="panel-stat card-premium animate-fade-up p-5" style={{ animationDelay: `${i * 60}ms` }}>
+              <div className="mb-4 flex items-center justify-between gap-2"><p className="text-sm text-muted-foreground">{l}</p><Icon className="panel-stat-icon shrink-0" /></div>
               {rows ? <p className="mt-1 font-serif text-4xl text-navy">{v}</p> : <Skeleton className="mt-2 h-10 w-20" />}
             </div>
           ))}
         </div>
-        <section className="card-premium p-5">
+        <section id="businesses" className="panel-table border border-border rounded-lg bg-card">
+          <div className="panel-table-tools"><div className="mb-4 flex items-center justify-between gap-3"><h2>All businesses</h2><span className="text-xs text-muted-foreground">{view.length} businesses</span></div>
           <div className="flex flex-wrap items-center gap-3">
-            <div className="relative flex-1"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><input className="input-ivory !pl-9" placeholder="Search name, slug or email" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-            <button className="btn-gold" onClick={exportCsv}><Download className="h-4 w-4" />Export CSV</button>
+            <div className="relative min-w-48 flex-1"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><input className="input-ivory !pl-9" aria-label="Search businesses" placeholder="Search name, slug or email" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+            <Button variant="ghost" className="btn-gold" onClick={exportCsv}><Download className="h-4 w-4" />Export CSV</Button>
           </div>
-          <div className="mt-4 overflow-x-auto">
-            {!rows ? (
+          </div>
+          <div className="overflow-x-auto">
+            {loadError ? (
+              <div role="alert" className="p-10 text-center"><Store className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><h2>Couldn't load businesses</h2><p className="mt-2 text-sm text-muted-foreground">Please try again to see current data.</p><Button className="btn-gold mt-4" onClick={load}>Try again</Button></div>
+            ) : !rows ? (
               <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-12" />)}</div>
             ) : view.length === 0 ? (
-              <p className="py-12 text-center text-muted-foreground">No businesses found.</p>
+              <div className="py-12 text-center"><Store className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><h2>{q ? "No matching businesses" : "No businesses yet"}</h2><p className="mt-2 text-sm text-muted-foreground">{q ? "Try a different shop name, page link or email." : "Businesses will appear here when owners set up their shops."}</p>{q && <Button variant="outline" className="mt-4" onClick={() => setQ("")}>Clear search</Button>}</div>
             ) : (
               <table className="w-full text-sm">
                 <thead className="text-muted-foreground"><tr className="border-b border-border">
@@ -112,14 +120,14 @@ function Admin() {
                       <td className="px-3 py-3">{r.owner_email}</td>
                       <td className="px-3 py-3 text-muted-foreground">{r.slug}</td>
                       <td className="px-3 py-3">{r.scans}</td><td className="px-3 py-3">{r.copies}</td><td className="px-3 py-3">{r.clicks}</td>
-                      <td className="px-3 py-3"><div className="flex items-center gap-2"><Switch checked={r.is_active} onCheckedChange={() => toggle(r)} aria-label="Active" /><span className="text-xs">{r.is_active ? "Active" : "Off"}</span></div></td>
+                      <td className="px-3 py-3"><div className="flex items-center gap-2"><Switch checked={r.is_active} onCheckedChange={() => toggle(r)} aria-label={`Active status for ${r.name}`} /><span className="panel-status" data-active={r.is_active}>{r.is_active ? "Active" : "Off"}</span></div></td>
                       <td className="px-3 py-3">{PLAN_LABEL[r.plan as Plan] ?? r.plan}</td>
-                      <td className="px-3 py-3"><div className="flex items-center gap-2 whitespace-nowrap">{new Date(r.plan_expires_at).toLocaleDateString()}{isExpired(r.plan_expires_at) && <span className="rounded-full bg-destructive px-2 py-0.5 text-xs font-semibold text-destructive-foreground">Expired</span>}</div></td>
+                      <td className="px-3 py-3"><div className="flex items-center gap-2 whitespace-nowrap">{new Date(r.plan_expires_at).toLocaleDateString()}{isExpired(r.plan_expires_at) && <span className="rounded-md bg-destructive px-2 py-0.5 text-xs font-semibold text-destructive-foreground">Expired</span>}</div></td>
                       <td className="px-3 py-3 text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</td>
                       <td className="px-3 py-3"><div className="flex gap-1">
                         <a href={`/r/${r.slug}`} target="_blank" rel="noreferrer" className="btn-outline !p-2" aria-label="Open page"><ExternalLink className="h-4 w-4" /></a>
-                        <button className="btn-outline !p-2" onClick={() => setEdit(r)} aria-label="Edit"><Pencil className="h-4 w-4" /></button>
-                        <button className="btn-outline !p-2 hover:text-destructive" onClick={() => setDel(r)} aria-label="Delete"><Trash2 className="h-4 w-4" /></button>
+                        <Button variant="ghost" className="btn-outline !p-2" onClick={() => setEdit(r)} aria-label={`Edit ${r.name}`} title="Edit business"><Pencil className="h-4 w-4" /></Button>
+                        <Button variant="ghost" className="btn-outline !p-2 hover:text-destructive" onClick={() => setDel(r)} aria-label={`Delete ${r.name}`} title="Delete business"><Trash2 className="h-4 w-4" /></Button>
                       </div></td>
                     </tr>
                   ))}
@@ -132,14 +140,14 @@ function Admin() {
 
       {edit && <EditDialog row={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); load(); }} />}
       <AlertDialog open={!!del} onOpenChange={(o) => !o && setDel(null)}>
-        <AlertDialogContent className="rounded-3xl">
+        <AlertDialogContent className="dashboard-theme panel-dialog">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-serif text-navy">Delete {del?.name}?</AlertDialogTitle>
             <AlertDialogDescription>This removes the business, its words and all its stats. This can't be undone.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} className="rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
+            <AlertDialogCancel className="rounded-md">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -170,12 +178,12 @@ function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; 
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="rounded-3xl">
+      <DialogContent className="dashboard-theme panel-dialog">
         <DialogHeader><DialogTitle className="font-serif text-navy">Edit business</DialogTitle></DialogHeader>
         <div className="space-y-3">
-          <input className="input-ivory" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" />
-          <input className="input-ivory" value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase())} placeholder="slug" />
-          <input className="input-ivory" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Google review link" />
+          <label className="block text-sm font-medium">Shop name<input className="input-ivory mt-1" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" /></label>
+          <label className="block text-sm font-medium">Page link<input className="input-ivory mt-1" value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase())} placeholder="slug" /></label>
+          <label className="block text-sm font-medium">Google review link<input className="input-ivory mt-1" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Google review link" /></label>
           <div className="grid grid-cols-2 gap-3">
             <label className="text-sm">Plan
               <select className="input-ivory mt-1" value={plan} onChange={(e) => setPlan(e.target.value as Plan)}>
@@ -186,7 +194,7 @@ function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; 
               <input type="date" className="input-ivory mt-1" value={exp} onChange={(e) => setExp(e.target.value)} />
             </label>
           </div>
-          <button className="btn-gold w-full" onClick={save} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save</button>
+          <Button variant="ghost" className="btn-gold w-full" onClick={save} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save</Button>
         </div>
       </DialogContent>
     </Dialog>

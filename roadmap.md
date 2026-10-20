@@ -1,0 +1,2 @@
+- [ ] Polish owner dashboard and admin panel with isolated styles and shared private navigation.
+- [ ] Verify real signed-in flows and desktop/tablet/mobile presentation; run existing tests and inspect automatic build results.

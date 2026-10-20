@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Check, Copy, Download, ExternalLink, Info, Loader2, Plus, Trash2, Store, Printer, MessageCircle, Mail, Crown } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Info, Loader2, Plus, Trash2, Store, Printer, MessageCircle, Mail, Crown, ScanLine, MousePointerClick, TrendingUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import "@/components/dashboard/panels.css";
+import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/app-header";
 import { Skeleton, HonestFooter } from "@/components/brand";
 import { isValidGoogleUrl, slugify, SLUG_RE } from "@/lib/review";
@@ -11,7 +13,7 @@ import { CONTACT, daysLeft, isExpired, PLAN_LABEL, type Plan } from "@/lib/conta
 import { downloadDataUrl, qrCardDataUrl, qrDataUrl } from "@/lib/qr";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — ReviewBoost" }, { name: "description", content: "Manage your shop's review page." }] }),
+  head: () => ({ meta: [{ title: "Business Dashboard — ReviewBoost" }, { name: "description", content: "Manage your shop, review words, QR code and review activity with ReviewBoost." }, { property: "og:title", content: "Business Dashboard — ReviewBoost" }, { property: "og:description", content: "Your shop details, review activity and QR tools in one workspace." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Dashboard,
 });
 
@@ -25,6 +27,7 @@ const setFlag = (id: string, k: string) => localStorage.setItem(`rb:${id}:${k}`,
 function Dashboard() {
   const { user } = Route.useRouteContext();
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [biz, setBiz] = useState<Biz | null>(null);
   const [tags, setTags] = useState<Tag[]>([]);
   const [events, setEvents] = useState<Ev[]>([]);
@@ -32,14 +35,18 @@ function Dashboard() {
   const rerender = () => force((n) => n + 1);
 
   const load = useCallback(async () => {
-    const { data: b } = await supabase.from("businesses").select("*").eq("owner_id", user.id).maybeSingle();
+    setLoadError(false);
+    const { data: b, error: businessError } = await supabase.from("businesses").select("*").eq("owner_id", user.id).maybeSingle();
+    if (businessError) { setLoadError(true); setLoading(false); return; }
     setBiz(b);
     const tagQ = supabase.from("tags").select("*").order("sort_order");
-    const { data: t } = b ? await tagQ.or(`business_id.is.null,business_id.eq.${b.id}`) : await tagQ.is("business_id", null);
+    const { data: t, error: tagError } = b ? await tagQ.or(`business_id.is.null,business_id.eq.${b.id}`) : await tagQ.is("business_id", null);
+    if (tagError) { setLoadError(true); setLoading(false); return; }
     setTags(t ?? []);
     if (b) {
       const since = new Date(Date.now() - 30 * 864e5).toISOString();
-      const { data: e } = await supabase.from("events").select("type,created_at").eq("business_id", b.id).gte("created_at", since).limit(10000);
+      const { data: e, error: eventError } = await supabase.from("events").select("type,created_at").eq("business_id", b.id).gte("created_at", since).limit(10000);
+      if (eventError) { setLoadError(true); setLoading(false); return; }
       setEvents(e ?? []);
     }
     setLoading(false);
@@ -63,14 +70,18 @@ function Dashboard() {
       ];
 
   return (
-    <div className="min-h-screen">
-      <AppHeader />
+    <div className="dashboard-theme min-h-screen">
+      <AppHeader panel="owner" />
       <main className="mx-auto max-w-6xl space-y-6 px-5 py-8">
-        <div className="animate-fade-up">
+        <div className="animate-fade-up flex flex-wrap items-start justify-between gap-3">
+          <div><p className="mb-2 text-xs font-semibold uppercase tracking-normal text-muted-foreground">Business workspace</p>
           <h1 className="text-4xl text-navy">{biz ? biz.name : "Welcome to ReviewBoost"}</h1>
-          <p className="mt-1 text-muted-foreground">{biz ? "Here's how your review page is doing." : "Let's set up your shop in a few minutes."}</p>
+          <p className="mt-1 text-muted-foreground">{biz ? "Here's how your review page is doing." : "Let's set up your shop in a few minutes."}</p></div>
+          {biz && <span className="panel-status" data-active={biz.is_active}>{biz.is_active ? "Review page active" : "Review page inactive"}</span>}
         </div>
-        {loading ? (
+        {loadError ? (
+          <div role="alert" className="border border-border rounded-lg bg-card p-8 text-center"><Store className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><h2>Couldn't load your workspace</h2><p className="mt-2 text-sm text-muted-foreground">Your shop details are safe. Please try again.</p><Button className="btn-gold mt-4" onClick={load}>Try again</Button></div>
+        ) : loading ? (
           <div className="grid gap-6 md:grid-cols-2"><Skeleton className="h-64" /><Skeleton className="h-64" /><Skeleton className="h-48 md:col-span-2" /></div>
         ) : (
           <>
@@ -99,7 +110,7 @@ function Dashboard() {
 function Checklist({ steps }: { steps: { label: string; done: boolean }[] }) {
   const done = steps.filter((s) => s.done).length;
   return (
-    <section className="card-premium animate-fade-up p-6">
+    <section className="animate-fade-up border-b border-border pb-6">
       <div className="flex items-center justify-between">
         <h2 className="text-xl text-navy">Getting started</h2>
         <span className="text-sm text-muted-foreground">{done}/{steps.length} done</span>
@@ -121,7 +132,7 @@ function PlanCard({ biz }: { biz: Biz }) {
   const left = daysLeft(biz.plan_expires_at);
   const expired = isExpired(biz.plan_expires_at);
   return (
-    <section className="card-premium animate-fade-up flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+    <section id="plan" className="animate-fade-up border-y border-border flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-4">
         <span className="grid h-12 w-12 place-items-center rounded-2xl bg-navy text-gold-light"><Crown className="h-6 w-6" /></span>
         <div>
@@ -147,21 +158,21 @@ function Stats({ events }: { events: Ev[] }) {
     return { scan: c("scan"), copy: c("copy"), click: c("google_click") };
   }, [events, days]);
   const conv = s.scan ? Math.round((s.click / s.scan) * 100) : 0;
-  const cards = [["Scans", s.scan], ["Copies", s.copy], ["Google clicks", s.click], ["Conversion", `${conv}%`]] as const;
+  const cards = [["Scans", s.scan, ScanLine], ["Copies", s.copy, Copy], ["Google clicks", s.click, MousePointerClick], ["Conversion", `${conv}%`, TrendingUp]] as const;
   return (
-    <section>
+    <section id="activity">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-xl text-navy">Your numbers</h2>
         <div className="rounded-full bg-muted p-1 text-sm">
           {([7, 30] as const).map((d) => (
-            <button key={d} onClick={() => setDays(d)} className={`rounded-full px-4 py-1.5 transition-all ${days === d ? "bg-card text-navy shadow" : "text-muted-foreground"}`}>{d} days</button>
+            <Button variant="ghost" aria-pressed={days === d} key={d} onClick={() => setDays(d)} className={`rounded-full px-4 py-1.5 transition-all ${days === d ? "bg-card text-navy shadow" : "text-muted-foreground"}`}>{d} days</Button>
           ))}
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        {cards.map(([l, v], i) => (
-          <div key={l} className="card-premium animate-fade-up p-5" style={{ animationDelay: `${i * 60}ms` }}>
-            <p className="text-sm text-muted-foreground">{l}</p>
+        {cards.map(([l, v, Icon], i) => (
+          <div key={l} className="panel-stat card-premium animate-fade-up p-5" style={{ animationDelay: `${i * 60}ms` }}>
+            <div className="mb-4 flex items-center justify-between gap-2"><p className="text-sm text-muted-foreground">{l}</p><Icon className="panel-stat-icon shrink-0" /></div>
             <p className="mt-1 font-serif text-4xl text-navy">{v}</p>
           </div>
         ))}
@@ -201,7 +212,7 @@ function ShopForm({ biz, userId, onSaved }: { biz: Biz | null; userId: string; o
   }
 
   return (
-    <form onSubmit={save} className="card-premium animate-fade-up space-y-4 p-6">
+    <form id="shop-details" onSubmit={save} className="card-premium animate-fade-up space-y-4 p-6">
       <h2 className="text-xl text-navy">Shop details</h2>
       <Field label="Shop name" error={errors.name}>
         <input className="input-ivory" value={name} onChange={(e) => { setName(e.target.value); if (!slugTouched) setSlug(slugify(e.target.value)); }} placeholder="Sharma General Store" />
@@ -219,7 +230,7 @@ function ShopForm({ biz, userId, onSaved }: { biz: Biz | null; userId: string; o
           Where to find it: open Google Business Profile (search your shop on Google while signed in) → “Ask for reviews” or “Share review form” → copy the link.
         </p>
       </Field>
-      <button className="btn-gold" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save details</button>
+      <Button variant="ghost" type="submit" className="btn-gold" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save details</Button>
     </form>
   );
 }
@@ -227,8 +238,8 @@ function ShopForm({ biz, userId, onSaved }: { biz: Biz | null; userId: string; o
 function Field({ label, error, children }: { label: string; error?: string | undefined; children: React.ReactNode }) {
   return (
     <div>
-      <label className="mb-1.5 block text-sm font-medium">{label}</label>
-      {children}
+      <label className="block text-sm font-medium"><span className="mb-1.5 block">{label}</span>
+      {children}</label>
       {error && <p className="mt-1 text-sm text-destructive">{error}</p>}
     </div>
   );
@@ -241,18 +252,18 @@ function QrPanel({ biz, link, onAction }: { biz: Biz; link: string; onAction: (k
     try { await navigator.clipboard.writeText(link); toast.success("Link copied"); } catch { toast.error("Couldn't copy. Please copy it manually."); }
   }
   return (
-    <section className="card-premium animate-fade-up p-6">
+    <section id="qr-code" className="card-premium animate-fade-up p-6">
       <h2 className="text-xl text-navy">Your QR code</h2>
-      <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row sm:items-start">
+      <div className="mt-4 flex flex-col items-center gap-5 xl:flex-row xl:items-start">
         {qr ? <img src={qr} alt="QR code for your review page" className="h-44 w-44 rounded-2xl border border-border" /> : <Skeleton className="h-44 w-44" />}
         <div className="w-full space-y-3">
           <div className="flex items-center gap-2 rounded-xl bg-muted p-2 pl-3 text-sm">
             <span className="truncate">{link}</span>
-            <button onClick={copyLink} className="btn-outline ml-auto !px-3 !py-1.5" aria-label="Copy link"><Copy className="h-4 w-4" /></button>
+            <Button variant="ghost" onClick={copyLink} className="btn-outline ml-auto !px-3 !py-1.5" aria-label="Copy link"><Copy className="h-4 w-4" /></Button>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button className="btn-gold" onClick={() => { downloadDataUrl(qr, `${biz.slug}-qr.png`); onAction("qr"); }} disabled={!qr}><Download className="h-4 w-4" />Download QR</button>
-            <button className="btn-outline" onClick={async () => { downloadDataUrl(await qrCardDataUrl(biz.name, link), `${biz.slug}-qr-card.png`); onAction("qr"); }}><Printer className="h-4 w-4" />Download QR card</button>
+            <Button variant="ghost" className="btn-gold" onClick={() => { downloadDataUrl(qr, `${biz.slug}-qr.png`); onAction("qr"); }} disabled={!qr}><Download className="h-4 w-4" />Download QR</Button>
+            <Button variant="ghost" className="btn-outline" onClick={async () => { downloadDataUrl(await qrCardDataUrl(biz.name, link), `${biz.slug}-qr-card.png`); onAction("qr"); }}><Printer className="h-4 w-4" />Download QR card</Button>
             <a className="btn-outline" href={`/r/${biz.slug}`} target="_blank" rel="noreferrer" onClick={() => onAction("test")}><ExternalLink className="h-4 w-4" />Preview my page</a>
           </div>
           {!biz.is_active && <p className="text-sm text-destructive">Your page is currently turned off by an admin.</p>}
@@ -292,21 +303,21 @@ function WordsPanel({ biz, tags, onChange, onSaved }: { biz: Biz; tags: Tag[]; o
   }
 
   return (
-    <section className="card-premium animate-fade-up p-6">
+    <section id="words" className="animate-fade-up border-t border-border pt-6">
       <h2 className="text-xl text-navy">Choose words</h2>
       <p className="text-sm text-muted-foreground">Tap to show or hide words on your page.</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {defaults.map((t, i) => {
           const on = !hidden.includes(t.id);
           return (
-            <button key={t.id} data-selected={on} className="chip animate-chip" style={{ animationDelay: `${i * 30}ms` }}
+            <Button variant="ghost" key={t.id} aria-pressed={on} data-selected={on} className="chip animate-chip" style={{ animationDelay: `${i * 30}ms` }}
               onClick={() => setHidden(on ? [...hidden, t.id] : hidden.filter((h) => h !== t.id))}>
               {on && <Check className="h-3.5 w-3.5" />}{t.label_en}
-            </button>
+            </Button>
           );
         })}
       </div>
-      <button className="btn-gold mt-4" onClick={saveWords} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save words</button>
+      <Button variant="ghost" className="btn-gold mt-4" onClick={saveWords} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save words</Button>
 
       <h3 className="mt-8 text-lg text-navy">Your own words</h3>
       {custom.length === 0 ? (
@@ -316,16 +327,16 @@ function WordsPanel({ biz, tags, onChange, onSaved }: { biz: Biz; tags: Tag[]; o
           {custom.map((t) => (
             <li key={t.id} className="chip" data-selected="true">
               {t.label_en}{t.label_hi && <span lang="hi" className="opacity-70">· {t.label_hi}</span>}{t.label_mr && <span lang="mr" className="opacity-70">· {t.label_mr}</span>}
-              <button onClick={() => remove(t.id)} aria-label={`Remove ${t.label_en}`} className="ml-1 hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /></button>
+              <Button variant="ghost" onClick={() => remove(t.id)} aria-label={`Remove ${t.label_en}`} className="ml-1 hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /></Button>
             </li>
           ))}
         </ul>
       )}
       <form onSubmit={addWord} className="mt-4 grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
-        <input className="input-ivory" placeholder="English (required)" value={en} onChange={(e) => setEn(e.target.value)} />
-        <input className="input-ivory" lang="hi" placeholder="हिंदी (optional)" value={hi} onChange={(e) => setHi(e.target.value)} />
-        <input className="input-ivory" lang="mr" placeholder="मराठी (optional)" value={mr} onChange={(e) => setMr(e.target.value)} />
-        <button className="btn-outline"><Plus className="h-4 w-4" />Add</button>
+        <input className="input-ivory" aria-label="English custom word" placeholder="English (required)" value={en} onChange={(e) => setEn(e.target.value)} />
+        <input className="input-ivory" lang="hi" aria-label="Hindi custom word" placeholder="हिंदी (optional)" value={hi} onChange={(e) => setHi(e.target.value)} />
+        <input className="input-ivory" lang="mr" aria-label="Marathi custom word" placeholder="मराठी (optional)" value={mr} onChange={(e) => setMr(e.target.value)} />
+        <Button variant="ghost" type="submit" className="btn-outline"><Plus className="h-4 w-4" />Add</Button>
       </form>
     </section>
   );

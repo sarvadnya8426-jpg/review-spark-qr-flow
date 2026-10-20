@@ -16,9 +16,15 @@ import {
   ZoomIn,
   X,
   Check,
+  Store,
+  QrCode,
+  MessageSquare,
+  BarChart3,
+  Crown,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "./brand";
+import { Button } from "@/components/ui/button";
 
 const BUCKET = "user-avatars";
 const MAX_SIZE = 2 * 1024 * 1024;
@@ -67,7 +73,7 @@ async function getCroppedImage(
   });
 }
 
-export function AppHeader() {
+export function AppHeader({ panel = "owner" }: { panel?: "owner" | "admin" }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -105,13 +111,13 @@ export function AppHeader() {
 
     setEmail(user.email ?? "");
     setUserName(
-      user.user_metadata?.full_name ||
-        user.user_metadata?.name ||
+      user.user_metadata?.["full_name"] ||
+        user.user_metadata?.["name"] ||
         user.email?.split("@")[0] ||
         "My profile"
     );
 
-    const path = user.user_metadata?.avatar_path;
+    const path = user.user_metadata?.["avatar_path"];
 
     if (typeof path === "string" && path.startsWith(`${user.id}/`)) {
       setAvatarPath(path);
@@ -300,7 +306,7 @@ export function AppHeader() {
         throw new Error("Please sign in again.");
       }
 
-      const oldPath = user.user_metadata?.avatar_path;
+      const oldPath = user.user_metadata?.["avatar_path"];
 
       const { error } = await supabase.auth.updateUser({
         data: { avatar_path: null },
@@ -355,14 +361,34 @@ export function AppHeader() {
   }
 
   return (
-    <header className="relative z-50 bg-navy-hero">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4">
-        <Logo light />
+    <>
+    <aside className="panel-sidebar" aria-label="Workspace sidebar">
+      <div className="px-3"><Logo /><p className="mt-3 text-xs text-muted-foreground">{panel === "admin" ? "Administration" : "Business workspace"}</p></div>
+      <nav className="space-y-1" aria-label="Workspace navigation">
+        <p className="px-3 pb-2 text-xs font-medium uppercase text-muted-foreground">Workspace</p>
+        <Link to="/dashboard" className="panel-nav" activeOptions={{ exact: true }}><LayoutDashboard className="h-4 w-4" />Business dashboard</Link>
+        {admin && <Link to="/admin" className="panel-nav" activeOptions={{ exact: true }}><Shield className="h-4 w-4" />Super Admin</Link>}
+      </nav>
+      <nav className="space-y-1 border-t border-border pt-5" aria-label="Page sections">
+        <p className="px-3 pb-2 text-xs font-medium uppercase text-muted-foreground">{panel === "admin" ? "Management" : "Your business"}</p>
+        {panel === "admin" ? <a href="#businesses" className="panel-nav"><Store className="h-4 w-4" />All businesses</a> : <>
+          <a href="#activity" className="panel-nav"><BarChart3 className="h-4 w-4" />Review activity</a>
+          <a href="#shop-details" className="panel-nav"><Store className="h-4 w-4" />Shop details</a>
+          <a href="#qr-code" className="panel-nav"><QrCode className="h-4 w-4" />QR code</a>
+          <a href="#words" className="panel-nav"><MessageSquare className="h-4 w-4" />Review words</a>
+          <a href="#plan" className="panel-nav"><Crown className="h-4 w-4" />Your plan</a>
+        </>}
+      </nav>
+      <div className="mt-auto border-t border-border px-3 pt-5"><p className="text-xs text-muted-foreground">ReviewBoost</p><p className="mt-1 text-xs font-medium">{panel === "admin" ? "Super Admin workspace" : "Business owner workspace"}</p></div>
+    </aside>
+    <header className="panel-header">
+      <div className="panel-header-inner mx-auto flex items-center justify-between gap-3">
+        <Logo />
 
-        <nav className="flex items-center gap-3 text-sm text-ivory/80 sm:gap-4">
+        <nav className="flex items-center gap-3 text-sm text-muted-foreground sm:gap-4">
           <Link
             to="/dashboard"
-            className="flex items-center gap-1 hover:text-gold-light"
+            className="flex items-center gap-1 hover:text-primary"
           >
             <LayoutDashboard className="h-4 w-4" />
             <span className="hidden sm:inline">Dashboard</span>
@@ -371,7 +397,7 @@ export function AppHeader() {
           {admin && (
             <Link
               to="/admin"
-              className="flex items-center gap-1 hover:text-gold-light"
+              className="flex items-center gap-1 hover:text-primary"
             >
               <Shield className="h-4 w-4" />
               <span>Admin</span>
@@ -379,7 +405,7 @@ export function AppHeader() {
           )}
 
           <div className="relative">
-            <button
+            <Button variant="ghost"
               type="button"
               aria-label="Open profile menu"
               aria-expanded={menuOpen}
@@ -387,9 +413,9 @@ export function AppHeader() {
                 setMenuOpen((open) => !open);
                 setMessage("");
               }}
-              className="flex items-center gap-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
+              className="flex items-center gap-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-yellow-400 bg-yellow-500 font-semibold text-slate-950">
+              <span className="panel-avatar flex h-10 w-10 items-center justify-center overflow-hidden rounded-full font-semibold">
                 {avatarUrl ? (
                   <img
                     src={avatarUrl}
@@ -401,12 +427,12 @@ export function AppHeader() {
                 )}
               </span>
               <ChevronDown className="h-4 w-4" />
-            </button>
+            </Button>
 
             {menuOpen && (
-              <div className="absolute right-0 top-12 z-[100] w-72 rounded-xl border border-slate-200 bg-white p-4 text-slate-900 shadow-2xl">
+              <div className="panel-profile-menu absolute right-0 top-12 z-[100] w-72 rounded-lg p-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-amber-100 text-amber-900">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent text-primary">
                     {avatarUrl ? (
                       <img
                         src={avatarUrl}
@@ -420,13 +446,13 @@ export function AppHeader() {
 
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{userName}</p>
-                    <p className="truncate text-xs text-slate-500">
+                    <p className="truncate text-xs text-muted-foreground">
                       {email}
                     </p>
                   </div>
                 </div>
 
-                <div className="my-4 border-t border-slate-200" />
+                <div className="my-4 border-t border-border" />
 
                 <input
                   ref={fileInput}
@@ -438,22 +464,22 @@ export function AppHeader() {
                   }}
                 />
 
-                <button
+                <Button variant="ghost"
                   type="button"
                   disabled={uploading}
                   onClick={() => fileInput.current?.click()}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm hover:bg-amber-50 disabled:opacity-50"
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm hover:bg-accent disabled:opacity-50"
                 >
                   <Camera className="h-4 w-4" />
                   Change profile photo
-                </button>
+                </Button>
 
                 {avatarUrl && (
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     disabled={uploading}
                     onClick={() => void removePhoto()}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-destructive hover:bg-muted disabled:opacity-50"
                   >
                     {uploading ? (
                       <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -461,28 +487,28 @@ export function AppHeader() {
                       <Trash2 className="h-4 w-4" />
                     )}
                     Remove photo
-                  </button>
+                  </Button>
                 )}
 
                 {message && (
                   <p
                     role="status"
-                    className="mt-2 break-words text-xs text-slate-600"
+                    className="mt-2 break-words text-xs text-muted-foreground"
                   >
                     {message}
                   </p>
                 )}
 
-                <div className="my-3 border-t border-slate-200" />
+                <div className="my-3 border-t border-border" />
 
-                <button
+                <Button variant="ghost"
                   type="button"
                   onClick={() => void signOut()}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm hover:bg-slate-100"
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm hover:bg-muted"
                 >
                   <LogOut className="h-4 w-4" />
                   Sign out
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -491,28 +517,28 @@ export function AppHeader() {
 
       {selectedImage && (
         <div
-          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 p-4"
+          className="panel-crop-overlay fixed inset-0 z-[200] flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="crop-title"
         >
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white text-slate-900 shadow-2xl">
+          <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-card text-foreground shadow-2xl">
             <div className="flex items-center justify-between border-b p-4">
               <h2 id="crop-title" className="text-lg font-semibold">
                 Crop profile photo
               </h2>
-              <button
+              <Button variant="ghost"
                 type="button"
                 disabled={uploading}
                 onClick={cancelCrop}
                 aria-label="Cancel crop"
-                className="rounded-full p-2 hover:bg-slate-100 disabled:opacity-50"
+                className="rounded-full p-2 hover:bg-muted disabled:opacity-50"
               >
                 <X className="h-5 w-5" />
-              </button>
+              </Button>
             </div>
 
-            <div className="relative h-80 w-full bg-slate-950">
+            <div className="relative h-80 w-full panel-crop-canvas">
               <Cropper
                 image={selectedImage}
                 crop={crop}
@@ -542,36 +568,36 @@ export function AppHeader() {
                   onChange={(event) =>
                     setZoom(Number(event.target.value))
                   }
-                  className="flex-1 accent-yellow-500"
+                  className="flex-1 accent-primary"
                 />
               </label>
 
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 Drag to reposition your image. Adjust the zoom until
                 the area you want fits inside the circle.
               </p>
 
               {message && (
-                <p role="status" className="break-words text-sm text-red-600">
+                <p role="status" className="break-words text-sm text-destructive">
                   {message}
                 </p>
               )}
 
               <div className="flex justify-end gap-3">
-                <button
+                <Button variant="ghost"
                   type="button"
                   disabled={uploading}
                   onClick={cancelCrop}
                   className="rounded-lg border px-4 py-2 text-sm disabled:opacity-50"
                 >
                   Cancel
-                </button>
+                </Button>
 
-                <button
+                <Button variant="ghost"
                   type="button"
                   disabled={!croppedAreaPixels || uploading}
                   onClick={() => void saveCrop()}
-                  className="flex items-center gap-2 rounded-lg bg-yellow-500 px-4 py-2 text-sm font-semibold text-slate-950 disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
                 >
                   {uploading ? (
                     <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -579,12 +605,13 @@ export function AppHeader() {
                     <Check className="h-4 w-4" />
                   )}
                   {uploading ? "Saving..." : "Crop and save"}
-                </button>
+                </Button>
               </div>
             </div>
           </div>
         </div>
       )}
     </header>
+    </>
   );
 }
