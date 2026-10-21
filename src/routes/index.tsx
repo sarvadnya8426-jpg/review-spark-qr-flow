@@ -30,7 +30,7 @@ import { CONTACT } from "@/lib/contact";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ReviewBoost — Collect more Google reviews for your shop" },
+      { title: "Review Spark — Collect more Google reviews for your shop" },
       {
         name: "description",
         content:
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/")({
       },
       {
         property: "og:title",
-        content: "ReviewBoost — Collect more Google reviews for your shop",
+        content: "Review Spark — Collect more Google reviews for your shop",
       },
       {
         property: "og:description",
@@ -138,7 +138,7 @@ const planIncludes = [
 const faqs = [
   [
     "Is it allowed by Google?",
-    "Yes. Google allows businesses to ask customers for reviews. ReviewBoost only helps customers start a draft — they edit it and post it themselves on Google. We never post for anyone, never offer rewards, and show the same flow for every star rating.",
+    "Yes. Google allows businesses to ask customers for reviews. Review Spark only helps customers start a draft — they edit it and post it themselves on Google. We never post for anyone, never offer rewards, and show the same flow for every star rating.",
   ],
   [
     "Can customers edit the text?",
@@ -420,11 +420,11 @@ function Landing() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-10 md:flex-row">
           <Logo light />
           <p className="text-center text-sm text-ivory/60">
-            Please write an honest review. ·{" "}
+            Turn Feedback Into Growth ·{" "}
             <a href={CONTACT.email} className="hover:text-gold-light">
               {CONTACT.emailAddress}
             </a>{" "}
-            · © {new Date().getFullYear()} ReviewBoost
+            · © {new Date().getFullYear()} Review Spark
           </p>
         </div>
       </footer>

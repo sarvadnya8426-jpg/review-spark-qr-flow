@@ -19,7 +19,7 @@ import {
 } from "@/lib/qr";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Business Dashboard — ReviewBoost" }, { name: "description", content: "Manage your shop, review words, QR code and review activity with ReviewBoost." }, { property: "og:title", content: "Business Dashboard — ReviewBoost" }, { property: "og:description", content: "Your shop details, review activity and QR tools in one workspace." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Business Dashboard — Review Spark" }, { name: "description", content: "Manage your shop, review words, QR code and review activity with Review Spark." }, { property: "og:title", content: "Business Dashboard — Review Spark" }, { property: "og:description", content: "Your shop details, review activity and QR tools in one workspace." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Dashboard,
 });
 
@@ -81,7 +81,7 @@ function Dashboard() {
       <main className="mx-auto max-w-6xl space-y-6 px-5 py-8">
         <div className="animate-fade-up flex flex-wrap items-start justify-between gap-3">
           <div><p className="mb-2 text-xs font-semibold uppercase tracking-normal text-muted-foreground">Business workspace</p>
-          <h1 className="text-4xl text-navy">{biz ? biz.name : "Welcome to ReviewBoost"}</h1>
+          <h1 className="text-4xl text-navy">{biz ? biz.name : "Welcome to Review Spark"}</h1>
           <p className="mt-1 text-muted-foreground">{biz ? "Here's how your review page is doing." : "Let's set up your shop in a few minutes."}</p></div>
           {biz && <span className="panel-status" data-active={biz.is_active}>{biz.is_active ? "Review page active" : "Review page inactive"}</span>}
         </div>

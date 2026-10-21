@@ -379,7 +379,7 @@ export function AppHeader({ panel = "owner" }: { panel?: "owner" | "admin" }) {
           <a href="#plan" className="panel-nav"><Crown className="h-4 w-4" />Your plan</a>
         </>}
       </nav>
-      <div className="mt-auto border-t border-border px-3 pt-5"><p className="text-xs text-muted-foreground">ReviewBoost</p><p className="mt-1 text-xs font-medium">{panel === "admin" ? "Super Admin workspace" : "Business owner workspace"}</p></div>
+      <div className="mt-auto border-t border-border px-3 pt-5"><p className="text-xs text-muted-foreground">Review Spark</p><p className="mt-1 text-xs font-medium">{panel === "admin" ? "Super Admin workspace" : "Business owner workspace"}</p></div>
     </aside>
     <header className="panel-header">
       <div className="panel-header-inner mx-auto flex items-center justify-between gap-3">
