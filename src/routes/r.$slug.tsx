@@ -19,7 +19,14 @@ export const Route = createFileRoute("/r/$slug")({
   component: ReviewPage,
 });
 
-type Biz = Pick<Tables<"businesses">, "id" | "name" | "google_review_url" | "hidden_tag_ids">;
+type Biz = Pick<
+  Tables<"businesses">,
+  | "id"
+  | "name"
+  | "google_review_url"
+  | "hidden_tag_ids"
+  | "logo_url"
+>;
 type Tag = Tables<"tags">;
 
 const UI = {
@@ -66,7 +73,7 @@ function ReviewPage() {
 
   useEffect(() => {
     (async () => {
-      const { data: b } = await supabase.from("businesses").select("id,name,google_review_url,hidden_tag_ids").eq("slug", slug).eq("is_active", true).maybeSingle();
+      const { data: b } = await supabase.from("businesses").select("id,name,google_review_url,hidden_tag_ids,logo_url").eq("slug", slug).eq("is_active", true).maybeSingle();
       if (!b) return setState("missing");
       const { data: t } = await supabase.from("tags").select("*").or(`business_id.is.null,business_id.eq.${b.id}`).order("sort_order");
       setBiz(b);
@@ -131,8 +138,23 @@ function ReviewPage() {
         ))}
       </div>
 
-      <h1 className="mt-8 text-center text-4xl text-navy animate-fade-up">{biz!.name}</h1>
-      <div className="gold-divider mx-auto mt-4" />
+      {biz!.logo_url && (
+  <div className="mt-8 flex justify-center animate-fade-up">
+    <img
+      src={biz!.logo_url}
+      alt={`${biz!.name} logo`}
+      className="h-24 w-24 rounded-full border border-border bg-white object-contain p-2 shadow-sm"
+      loading="eager"
+      referrerPolicy="no-referrer"
+    />
+  </div>
+)}
+
+<h1 className="mt-8 text-center text-4xl text-navy animate-fade-up">
+  {biz!.name}
+</h1>
+
+<div className="gold-divider mx-auto mt-4" />
 
       <p className="mt-8 text-center font-medium">{t.rate}</p>
       <div className="mt-3 flex justify-center gap-2">

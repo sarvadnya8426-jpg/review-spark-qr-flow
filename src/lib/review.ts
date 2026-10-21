@@ -118,6 +118,7 @@ const BANKS: Record<Lang, Bank> = {
 
 export const TEMPLATE_COUNTS = (lang: Lang, mood: Mood) => BANKS[lang].body[mood].length;
 
+
 export function generateReview(opts: {
   lang: Lang;
   shop: string;
@@ -126,25 +127,86 @@ export function generateReview(opts: {
   length: Length;
   seed: number;
 }): string {
-  const r = rng(opts.seed * 9973 + opts.stars * 31 + opts.words.length);
-  const pick = <T,>(arr: T[]): T => arr[Math.floor(r() * arr.length)] as T;
+  // Combine the supplied seed with fresh randomness so repeated calls
+  // can select different wording.
+  const freshSeed =
+    (opts.seed >>> 0) ^
+    Math.floor(Math.random() * 0xffffffff);
+
+  const r = rng(
+    freshSeed * 9973 +
+      opts.stars * 31 +
+      opts.words.length
+  );
+
+  const pick = <T,>(arr: T[]): T =>
+    arr[Math.floor(r() * arr.length)] as T;
+
   const bank = BANKS[opts.lang];
   const mood = moodFor(opts.stars);
-  const words = opts.lang === "en" ? opts.words.map((w, i) => (i === 0 ? w : w.toLowerCase())) : opts.words;
-  const list = joinList(opts.words.length && opts.lang === "en" ? words.map((w) => w.toLowerCase()) : words, opts.lang);
-  const fill = (s: string) => {
-    let out = s.replaceAll("{shop}", opts.shop).replaceAll("{list}", list);
-    out = out.charAt(0).toUpperCase() + out.slice(1);
-    return out;
-  };
-  const parts = [fill(pick(bank.open[mood]))];
-  parts.push(fill(pick(opts.words.length ? bank.body[mood] : bank.bodyEmpty[mood])));
+
+  // Remove duplicate selected words without changing their order.
+  const seenWords = new Set<string>();
+  const words = opts.words.filter((word) => {
+    const normalized = word.trim().toLocaleLowerCase();
+    if (!normalized || seenWords.has(normalized)) return false;
+    seenWords.add(normalized);
+    return true;
+  });
+
+  const displayWords =
+    opts.lang === "en"
+      ? words.map((word) => word.toLowerCase())
+      : words;
+
+  const list = joinList(displayWords, opts.lang);
+
+  const fill = (sentence: string) =>
+    sentence
+      .replaceAll("{shop}", opts.shop.trim())
+      .replaceAll("{list}", list)
+      .trim();
+
+  const bodyTemplates = words.length
+    ? bank.body[mood]
+    : bank.bodyEmpty[mood];
+
+  const candidates = [
+    pick(bank.open[mood]),
+    pick(bodyTemplates),
+  ];
+
   if (opts.length === "detailed") {
-    parts.push(fill(pick(bank.detail[mood])));
-    parts.push(fill(pick(bank.close[mood])));
+    candidates.push(
+      pick(bank.detail[mood]),
+      pick(bank.close[mood])
+    );
   }
-  return parts.join(" ");
+
+  // Remove identical sentences while preserving their order.
+  const seenSentences = new Set<string>();
+
+  const sentences = candidates
+    .map(fill)
+    .map((sentence) =>
+      sentence.replace(/\s+/g, " ").trim()
+    )
+    .filter((sentence) => {
+      const normalized = sentence
+        .replace(/[.!?।]+$/g, "")
+        .toLocaleLowerCase();
+
+      if (!normalized || seenSentences.has(normalized)) {
+        return false;
+      }
+
+      seenSentences.add(normalized);
+      return true;
+    });
+
+  return sentences.join(" ");
 }
+
 
 export function slugify(name: string): string {
   return name
