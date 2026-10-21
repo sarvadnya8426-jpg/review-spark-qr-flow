@@ -236,11 +236,11 @@ export async function qrCardDataUrl(
 
   ctx.fillStyle = palette.sub;
   ctx.font = "400 32px Arial, sans-serif";
-  ctx.fillText("Please leave an honest review.", W / 2, 1460);
+  ctx.fillText("Turn Feedback Into Growth", W / 2, 1460);
 
   ctx.fillStyle = palette.accent;
   ctx.font = "600 34px Arial, sans-serif";
-  ctx.fillText("Powered by ReviewBoost", W / 2, 1570);
+  ctx.fillText("Powered by Review Spark", W / 2, 1570);
 
   return canvas.toDataURL("image/png");
 }

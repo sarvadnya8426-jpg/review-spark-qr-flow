@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
     const { data } = await supabase.from("user_roles").select("role").eq("user_id", context.user.id).eq("role", "admin");
     if (!data?.length) throw redirect({ to: "/dashboard" });
   },
-  head: () => ({ meta: [{ title: "Super Admin — ReviewBoost" }, { name: "description", content: "Manage ReviewBoost businesses, plans and platform activity." }, { property: "og:title", content: "Super Admin — ReviewBoost" }, { property: "og:description", content: "Business management and real platform activity for ReviewBoost administrators." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Super Admin — Review Spark" }, { name: "description", content: "Manage Review Spark businesses, plans and platform activity." }, { property: "og:title", content: "Super Admin — Review Spark" }, { property: "og:description", content: "Business management and real platform activity for Review Spark administrators." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Admin,
 });
 
@@ -72,7 +72,7 @@ function Admin() {
     const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const lines = [head, ...view.map((r) => [r.name, r.owner_email, r.slug, r.scans, r.copies, r.clicks, r.is_active ? "Active" : "Inactive", r.plan, r.plan_expires_at.slice(0, 10), r.created_at.slice(0, 10)])].map((l) => l.map(esc).join(","));
     const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
-    const a = document.createElement("a"); a.href = url; a.download = "reviewboost-businesses.csv"; a.click(); URL.revokeObjectURL(url);
+    const a = document.createElement("a"); a.href = url; a.download = "reviewspark-businesses.csv"; a.click(); URL.revokeObjectURL(url);
   }
 
   const Th = ({ k, children }: { k: SortKey; children: React.ReactNode }) => (

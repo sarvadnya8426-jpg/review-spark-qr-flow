@@ -10,7 +10,7 @@ import { generateReview, type Lang, type Length } from "@/lib/review";
 export const Route = createFileRoute("/r/$slug")({
   head: () => ({
     meta: [
-      { title: "Leave a review — ReviewBoost" },
+      { title: "Leave a review — Review Spark" },
       { name: "description", content: "Share an honest Google review in English, Hindi or Marathi." },
       { property: "og:title", content: "Leave a review" },
       { property: "og:description", content: "Share an honest Google review in English, Hindi or Marathi." },
@@ -188,7 +188,7 @@ function Shell({ children, lang = "en" }: { children: React.ReactNode; lang?: La
       <div className="bg-navy-hero h-28" />
       <main className="mx-auto -mt-16 max-w-lg px-4 pb-6">
         <div className="card-premium p-6">{children}</div>
-        <p className="py-6 text-center text-xs text-muted-foreground">Please write an honest review. · ReviewBoost</p>
+        <p className="py-6 text-center text-xs text-muted-foreground">Turn Feedback Into Growth · Review Spark</p>
       </main>
     </div>
   );

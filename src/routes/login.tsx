@@ -8,10 +8,10 @@ import { Logo } from "@/components/brand";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Sign in — ReviewBoost" },
-      { name: "description", content: "Sign in or create your ReviewBoost account." },
-      { property: "og:title", content: "Sign in — ReviewBoost" },
-      { property: "og:description", content: "Sign in or create your ReviewBoost account." },
+      { title: "Sign in — Review Spark" },
+      { name: "description", content: "Sign in or create your Review Spark account." },
+      { property: "og:title", content: "Sign in — Review Spark" },
+      { property: "og:description", content: "Sign in or create your Review Spark account." },
     ],
   }),
   component: Login,
