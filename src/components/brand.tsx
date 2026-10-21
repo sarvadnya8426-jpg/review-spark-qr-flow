@@ -3,12 +3,17 @@ import logoAsset from "@/assets/review-spark-logo.png.asset.json";
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link to="/" className="inline-flex items-center gap-2" aria-label="Review Spark home">
+    <Link to="/" className="inline-flex items-center gap-2.5" aria-label="Review Spark home">
       <img
         src={logoAsset.url}
-        alt="Review Spark"
-        className={`h-12 w-auto rounded-lg ${light ? "bg-ivory/95 p-0.5" : ""}`}
+        alt=""
+        className={`h-11 w-auto rounded-lg ${light ? "bg-ivory/95 p-0.5" : ""}`}
       />
+      <span
+        className={`font-serif text-xl font-semibold tracking-tight ${light ? "text-ivory" : "text-navy"}`}
+      >
+        Review Spark
+      </span>
     </Link>
   );
 }
