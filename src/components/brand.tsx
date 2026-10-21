@@ -7,7 +7,7 @@ export function Logo({ light = false }: { light?: boolean }) {
       <img
         src={logoAsset.url}
         alt="Review Spark"
-        className={`h-10 w-auto rounded-lg ${light ? "bg-ivory/95 p-0.5" : ""}`}
+        className={`h-12 w-auto rounded-lg ${light ? "bg-ivory/95 p-0.5" : ""}`}
       />
     </Link>
   );
