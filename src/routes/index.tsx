@@ -15,6 +15,7 @@ import {
   MessageCircle,
   Mail,
   Star,
+  ArrowUp,
 } from "lucide-react";
 import { Logo } from "@/components/brand";
 import AuthButton from "@/components/AuthButton";
@@ -108,7 +109,7 @@ const plans = [
   {
     name: "Free Trial",
     price: "₹0",
-    per: "14 days",
+    per: "7 days",
     featured: false,
     badge: null,
   },
@@ -124,7 +125,7 @@ const plans = [
     price: "₹2,499",
     per: "/year",
     featured: false,
-    badge: "2 months free",
+    badge: "1 months free",
   },
 ];
 
@@ -185,7 +186,23 @@ function useReveal() {
 
 function Landing() {
   useReveal();
+
   const [open, setOpen] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowBackToTop(window.scrollY > 150);
+    };
+
+    handleScroll();
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen pb-20 md:pb-0">
@@ -263,10 +280,10 @@ function Landing() {
             className="animate-fade-up mx-auto mt-6 max-w-xl text-lg text-ivory/75"
             style={{ animationDelay: "160ms" }}
           >
-            Branded QR codes with pre-written, editable review suggestions that make Google reviews easier to write and share. Track every scan, copy, and review-page visit from one beautiful dashboard.
+            Branded QR codes with pre-written, editable review suggestions that
+            make Google reviews easier to write and share. Track every scan,
+            copy, and review-page visit from one beautiful dashboard.
           </p>
-
-          
 
           <div
             className="animate-fade-up mt-10 flex flex-wrap justify-center gap-3"
@@ -275,6 +292,7 @@ function Landing() {
             <Link to="/login" className="btn-gold px-8 py-4 text-lg">
               Get started
             </Link>
+
             <a
               href="#demo"
               className="inline-flex items-center rounded-full border border-gold/50 px-8 py-4 text-lg text-ivory transition hover:bg-ivory/10"
@@ -295,6 +313,7 @@ function Landing() {
             <div className="grid h-12 w-12 place-items-center rounded-2xl bg-navy text-gold-light">
               <f.icon className="h-6 w-6" />
             </div>
+
             <h3 className="mt-5 text-xl text-navy">{f.title}</h3>
             <p className="mt-2 text-muted-foreground">{f.text}</p>
           </div>
@@ -305,8 +324,12 @@ function Landing() {
         id="how"
         className="mx-auto max-w-5xl scroll-mt-24 px-6 py-24"
       >
-        <h2 className="reveal text-center text-4xl text-navy">How it works</h2>
+        <h2 className="reveal text-center text-4xl text-navy">
+          How it works
+        </h2>
+
         <div className="gold-divider mx-auto mt-4" />
+
         <div className="mt-14 grid gap-10 md:grid-cols-3">
           {steps.map((s, i) => (
             <div
@@ -317,10 +340,12 @@ function Landing() {
               <div className="mx-auto grid h-16 w-16 place-items-center rounded-full btn-gold !p-0 font-serif text-2xl">
                 {i + 1}
               </div>
+
               <h3 className="mt-5 flex items-center justify-center gap-2 text-xl text-navy">
                 <s.icon className="h-5 w-5 text-gold" />
                 {s.title}
               </h3>
+
               <p className="mt-2 text-muted-foreground">{s.text}</p>
             </div>
           ))}
@@ -336,6 +361,7 @@ function Landing() {
       >
         <h2 className="reveal text-center text-4xl text-navy">Questions</h2>
         <div className="gold-divider mx-auto mt-4" />
+
         <Accordion
           type="single"
           collapsible
@@ -350,6 +376,7 @@ function Landing() {
               <AccordionTrigger className="text-left font-serif text-lg text-navy hover:no-underline">
                 {q}
               </AccordionTrigger>
+
               <AccordionContent className="text-base text-muted-foreground">
                 {a}
               </AccordionContent>
@@ -364,6 +391,7 @@ function Landing() {
       >
         <h2 className="reveal text-center text-4xl text-navy">Contact us</h2>
         <div className="gold-divider mx-auto mt-4" />
+
         <div className="mt-10 grid gap-6 sm:grid-cols-2">
           <a
             href={CONTACT.whatsapp}
@@ -374,7 +402,9 @@ function Landing() {
             <div className="grid h-12 w-12 place-items-center rounded-2xl bg-navy text-gold-light">
               <MessageCircle className="h-6 w-6" />
             </div>
+
             <h3 className="mt-5 text-xl text-navy">WhatsApp</h3>
+
             <p className="mt-2 text-muted-foreground">
               Chat with us for plans, setup help or questions.
             </p>
@@ -388,7 +418,9 @@ function Landing() {
             <div className="grid h-12 w-12 place-items-center rounded-2xl bg-navy text-gold-light">
               <Mail className="h-6 w-6" />
             </div>
+
             <h3 className="mt-5 text-xl text-navy">Email</h3>
+
             <p className="mt-2 break-all text-muted-foreground">
               {CONTACT.emailAddress}
             </p>
@@ -399,14 +431,17 @@ function Landing() {
       <section className="px-6 pb-24">
         <div className="bg-navy-hero reveal relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] px-8 py-16 text-center">
           <div className="hero-glow" aria-hidden />
+
           <h2 className="relative text-4xl md:text-5xl">
             Start collecting{" "}
             <span className="text-gold-gradient italic">honest</span> reviews
             today
           </h2>
+
           <p className="relative mx-auto mt-4 max-w-lg text-ivory/75">
-            Set up your shop in minutes. 14 days free, no card needed.
+            Set up your shop in minutes. 7 days free, no card needed.
           </p>
+
           <Link
             to="/login"
             className="btn-gold relative mt-8 px-8 py-4 text-lg"
@@ -419,6 +454,7 @@ function Landing() {
       <footer className="bg-navy-hero">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-10 md:flex-row">
           <Logo light />
+
           <p className="text-center text-sm text-ivory/60">
             Turn Feedback Into Growth ·{" "}
             <a href={CONTACT.email} className="hover:text-gold-light">
@@ -433,16 +469,28 @@ function Landing() {
         <Link to="/login" className="btn-gold flex-1 !py-3">
           Get started
         </Link>
+
         <a
           href={CONTACT.whatsapp}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-gold/50 py-3 font-semibold text-ivory"
+          className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[#25D366] bg-[#25D366] py-3 font-semibold text-white transition hover:border-[#1DA851] hover:bg-[#1DA851]"
         >
           <MessageCircle className="h-4 w-4" />
           WhatsApp us
         </a>
       </div>
+
+      {showBackToTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label="Back to top"
+          className="fixed bottom-24 right-5 z-50 grid h-12 w-12 place-items-center rounded-full bg-[#0B1B34]/70 text-white opacity-80 shadow-lg backdrop-blur-sm transition-all duration-300 hover:bg-[#C9A227]/90 hover:opacity-100 md:bottom-6"
+        >
+          <ArrowUp className="h-5 w-5" />
+        </button>
+      )}
     </div>
   );
 }
@@ -481,6 +529,7 @@ function Demo() {
       <div className="mx-auto max-w-3xl">
         <h2 className="reveal text-center text-4xl text-navy">Try it live</h2>
         <div className="gold-divider mx-auto mt-4" />
+
         <p className="reveal mt-4 text-center text-muted-foreground">
           This is what your customers see. Tap 3 to 4 words.
         </p>
@@ -535,6 +584,7 @@ function Demo() {
             <p className="text-xs text-muted-foreground">
               Demo only — customers always edit and post themselves.
             </p>
+
             <button className="btn-outline" onClick={() => setSeed(seed + 1)}>
               <RefreshCw className="h-4 w-4" />
               Regenerate
@@ -577,6 +627,7 @@ function Pricing() {
             )}
 
             <h3 className="text-xl text-navy">{p.name}</h3>
+
             <p className="mt-4">
               <span className="font-serif text-5xl text-navy">{p.price}</span>{" "}
               <span className="text-muted-foreground">{p.per}</span>
@@ -598,6 +649,7 @@ function Pricing() {
               >
                 Start free trial
               </Link>
+
               <a
                 href={CONTACT.whatsapp}
                 target="_blank"

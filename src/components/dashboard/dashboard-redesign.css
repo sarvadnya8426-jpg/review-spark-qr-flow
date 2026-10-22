@@ -1,0 +1,541 @@
+
+/* Review Spark — Business Dashboard UI redesign */
+/* Visual changes only. Existing dashboard logic remains untouched. */
+
+.dashboard-theme {
+  --rs-navy: #12233f;
+  --rs-gold: #c99a2e;
+  --rs-gold-light: #f7edcf;
+  --rs-ink: #26364d;
+  --rs-muted: #6d7b8e;
+  --rs-border: #e4e9f1;
+  --rs-surface: #ffffff;
+  --rs-page: #f5f7fb;
+
+  min-height: 100vh;
+  color: var(--rs-ink);
+  background:
+    radial-gradient(ellipse at 4% 0%, rgba(201, 154, 46, 0.07), transparent 27rem),
+    var(--rs-page);
+  font-family: inherit;
+}
+
+.dashboard-theme main {
+  max-width: 1240px;
+  padding-top: 2.25rem;
+  padding-bottom: 3rem;
+}
+
+/* Main heading */
+.dashboard-theme main > .animate-fade-up:first-child {
+  padding: 1.6rem 1.75rem;
+  background: linear-gradient(120deg, #ffffff 0%, #fbfcff 75%, #f8f4e9 100%);
+  border: 1px solid var(--rs-border);
+  border-radius: 22px;
+  box-shadow: 0 5px 22px rgba(18, 35, 63, 0.035);
+}
+
+.dashboard-theme h1,
+.dashboard-theme h2,
+.dashboard-theme h3 {
+  color: var(--rs-navy);
+  letter-spacing: -0.025em;
+}
+
+.dashboard-theme h1 {
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.dashboard-theme h2 {
+  font-weight: 700;
+}
+
+.dashboard-theme h3 {
+  font-weight: 650;
+}
+
+/* General cards */
+.dashboard-theme .card-premium {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--rs-surface);
+  border: 1px solid var(--rs-border);
+  border-radius: 20px;
+  box-shadow: 0 5px 20px rgba(18, 35, 63, 0.045);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.dashboard-theme .card-premium:hover {
+  border-color: #d5dce8;
+  box-shadow: 0 9px 28px rgba(18, 35, 63, 0.065);
+}
+
+/* Plan card */
+.dashboard-theme #plan {
+  padding: 1.5rem;
+  background: linear-gradient(110deg, #ffffff 0%, #ffffff 66%, #fbf7eb 100%);
+  border: 1px solid var(--rs-border);
+  border-radius: 20px;
+  box-shadow: 0 5px 20px rgba(18, 35, 63, 0.04);
+}
+
+.dashboard-theme #plan .rounded-2xl.bg-navy {
+  box-shadow: 0 5px 13px rgba(18, 35, 63, 0.16);
+}
+
+/* Getting-started checklist */
+.dashboard-theme main > section.animate-fade-up:not(#plan) {
+  border-color: var(--rs-border);
+}
+
+.dashboard-theme ol li {
+  min-width: 0;
+  padding: 0.75rem;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--rs-border);
+  border-radius: 13px;
+  font-size: 0.875rem;
+}
+
+.dashboard-theme ol li > span:last-child {
+  line-height: 1.4;
+}
+
+/* Section headings */
+.dashboard-theme #activity > div:first-child {
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.dashboard-theme #activity > div:first-child h2 {
+  margin: 0;
+}
+
+/* Activity statistic cards */
+.dashboard-theme .panel-stat {
+  min-width: 0;
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid var(--rs-border);
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(18, 35, 63, 0.035);
+}
+
+.dashboard-theme .panel-stat:hover {
+  border-color: #d7c38d;
+  transform: translateY(-2px);
+}
+
+.dashboard-theme .panel-stat-icon {
+  width: 38px;
+  height: 38px;
+  padding: 10px;
+  color: #9b751e;
+  background: var(--rs-gold-light);
+  border-radius: 12px;
+}
+
+.dashboard-theme .panel-stat p:last-child {
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+}
+
+/* 7-day / 30-day selector */
+.dashboard-theme #activity .rounded-full.bg-muted {
+  padding: 4px;
+  border: 1px solid var(--rs-border);
+  background: #eaf0f7;
+}
+
+.dashboard-theme #activity .rounded-full.bg-muted button {
+  min-height: 35px;
+}
+
+/* Business details and QR cards */
+.dashboard-theme #shop-details,
+.dashboard-theme #qr-code {
+  align-self: start;
+  padding: 1.5rem;
+}
+
+.dashboard-theme #shop-details > h2,
+.dashboard-theme #qr-code > h2 {
+  margin-bottom: 1.15rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #edf0f5;
+}
+
+/* Form sections */
+.dashboard-theme #business-details {
+  padding: 1rem;
+  background: #f8fafd;
+  border: 1px solid #e8edf4;
+  border-radius: 14px;
+}
+
+.dashboard-theme #business-details legend {
+  padding: 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.dashboard-theme #shop-details label {
+  color: #34445b;
+  font-weight: 600;
+}
+
+.dashboard-theme .input-ivory {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.7rem 0.85rem;
+  color: var(--rs-ink);
+  background: #fff;
+  border: 1px solid #dce3ed;
+  border-radius: 11px;
+  outline: none;
+  box-shadow: 0 1px 2px rgba(18, 35, 63, 0.025);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
+}
+
+.dashboard-theme .input-ivory:hover {
+  border-color: #bdc9da;
+}
+
+.dashboard-theme .input-ivory:focus {
+  border-color: var(--rs-gold);
+  box-shadow: 0 0 0 3px rgba(201, 154, 46, 0.15);
+}
+
+.dashboard-theme .input-ivory::placeholder {
+  color: #98a3b2;
+  font-weight: 400;
+}
+
+.dashboard-theme input[type="file"].input-ivory {
+  padding: 0.55rem;
+  font-size: 0.85rem;
+  background: #f8fafd;
+}
+
+.dashboard-theme input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  padding: 0.45rem 0.7rem;
+  color: var(--rs-navy);
+  background: #eaf0f7;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+/* Business logo */
+.dashboard-theme #shop-details img,
+.dashboard-theme main img[alt$="logo"] {
+  background: #fff;
+}
+
+.dashboard-theme #shop-details .rounded-full.border {
+  border-color: #dce3ed;
+}
+
+/* Informational helper text */
+.dashboard-theme #shop-details .bg-muted {
+  border: 1px solid #e8edf4;
+  border-radius: 11px;
+}
+
+/* QR preview */
+.dashboard-theme #qr-code > div:first-of-type {
+  align-items: center;
+}
+
+.dashboard-theme #qr-code img[alt="QR code for your review page"] {
+  padding: 0.55rem;
+  background: #fff;
+  border-color: #e0e6ef;
+  box-shadow: 0 5px 18px rgba(18, 35, 63, 0.06);
+}
+
+.dashboard-theme #qr-code .truncate {
+  color: #34445b;
+}
+
+.dashboard-theme #qr-code .rounded-xl.bg-muted {
+  min-width: 0;
+  border: 1px solid #e7ebf2;
+  background: #f7f9fc;
+}
+
+/* Buttons */
+.dashboard-theme .btn-gold,
+.dashboard-theme .btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-decoration: none;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.dashboard-theme .btn-gold {
+  color: #fff;
+  background: #a77b19;
+  border: 1px solid #a77b19;
+  box-shadow: 0 3px 8px rgba(167, 123, 25, 0.14);
+}
+
+.dashboard-theme .btn-gold:hover:not(:disabled) {
+  background: #896312;
+  border-color: #896312;
+  box-shadow: 0 5px 12px rgba(167, 123, 25, 0.2);
+  transform: translateY(-1px);
+}
+
+.dashboard-theme .btn-outline {
+  color: var(--rs-navy);
+  background: #fff;
+  border: 1px solid #dce3ed;
+}
+
+.dashboard-theme .btn-outline:hover:not(:disabled) {
+  background: #f5f7fb;
+  border-color: #bdc9da;
+}
+
+.dashboard-theme button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Review words section */
+.dashboard-theme #words {
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid var(--rs-border);
+  border-radius: 20px;
+  box-shadow: 0 5px 20px rgba(18, 35, 63, 0.04);
+}
+
+.dashboard-theme #words > h2 {
+  margin-bottom: 0.3rem;
+}
+
+.dashboard-theme #words .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 38px;
+  padding: 0.4rem 0.75rem;
+  color: #46566c;
+  background: #f7f9fc;
+  border: 1px solid #dfe6ef;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  transition:
+    color 150ms ease,
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+.dashboard-theme #words button.chip[data-selected="true"],
+.dashboard-theme #words li.chip[data-selected="true"] {
+  color: #775610;
+  background: #fbf5e5;
+  border-color: #e4d09b;
+}
+
+.dashboard-theme #words button.chip:hover {
+  border-color: #c9aa5d;
+}
+
+.dashboard-theme #words form {
+  padding: 1rem;
+  background: #f8fafd;
+  border: 1px solid #e8edf4;
+  border-radius: 14px;
+}
+
+/* Page status */
+.dashboard-theme .panel-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.8rem;
+  color: #64748b;
+  background: #f0f3f7;
+  border: 1px solid #e0e6ee;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dashboard-theme .panel-status[data-active="true"] {
+  color: #166534;
+  background: #ecfdf3;
+  border-color: #b9e8c8;
+}
+
+.dashboard-theme .panel-status[data-active="false"] {
+  color: #a12c2c;
+  background: #fff1f1;
+  border-color: #f0cccc;
+}
+
+/* Error and profile-completion notices */
+.dashboard-theme [role="alert"] {
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(18, 35, 63, 0.04);
+}
+
+.dashboard-theme [role="status"] {
+  border-radius: 14px;
+}
+
+/* QR design selection dialog */
+.dashboard-theme [role="dialog"] > div {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+}
+
+.dashboard-theme [role="dialog"] button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px rgba(201, 154, 46, 0.12);
+}
+
+.dashboard-theme [role="dialog"] img {
+  max-width: 100%;
+}
+
+/* Footer */
+.dashboard-theme main > footer,
+.dashboard-theme main > div:last-of-type {
+  color: var(--rs-muted);
+}
+
+/* Motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-theme *,
+  .dashboard-theme *::before,
+  .dashboard-theme *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Tablet and mobile layout */
+@media (max-width: 768px) {
+  .dashboard-theme main {
+    padding: 1.25rem 1rem 2rem;
+  }
+
+  .dashboard-theme main > .animate-fade-up:first-child {
+    padding: 1.25rem;
+    border-radius: 18px;
+  }
+
+  .dashboard-theme #plan,
+  .dashboard-theme #shop-details,
+  .dashboard-theme #qr-code,
+  .dashboard-theme #words {
+    padding: 1.15rem;
+    border-radius: 16px;
+  }
+
+  .dashboard-theme .panel-stat {
+    padding: 1rem;
+    border-radius: 15px;
+  }
+
+  .dashboard-theme .panel-stat p:last-child {
+    font-size: 2rem;
+  }
+
+  .dashboard-theme #qr-code > div:first-of-type {
+    align-items: center;
+  }
+
+  .dashboard-theme #qr-code .flex.flex-wrap {
+    align-items: stretch;
+  }
+
+  .dashboard-theme #qr-code .flex.flex-wrap > a,
+  .dashboard-theme #qr-code .flex.flex-wrap > button {
+    flex: 1 1 auto;
+  }
+
+  .dashboard-theme #words form {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-theme ol {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .dashboard-theme main {
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+  }
+
+  .dashboard-theme main > .animate-fade-up:first-child {
+    padding: 1rem;
+  }
+
+  .dashboard-theme h1 {
+    font-size: 1.7rem;
+  }
+
+  .dashboard-theme #activity .rounded-full.bg-muted button {
+    padding-right: 0.65rem;
+    padding-left: 0.65rem;
+    font-size: 0.78rem;
+  }
+
+  .dashboard-theme .btn-gold,
+  .dashboard-theme .btn-outline {
+    font-size: 0.82rem;
+  }
+}
+
+/* Contact on WhatsApp — WhatsApp green */
+.dashboard-theme #plan a[href*="wa.me"],
+.dashboard-theme #plan a[href*="whatsapp.com"],
+.dashboard-theme #plan a[href*="api.whatsapp"],
+.dashboard-theme #plan a[href*="whatsapp"] {
+  background: #25D366 !important;
+  background-color: #25D366 !important;
+  color: #ffffff !important;
+  border-color: #25D366 !important;
+  box-shadow: 0 3px 8px rgba(37, 211, 102, 0.2) !important;
+}
+
+.dashboard-theme #plan a[href*="wa.me"]:hover,
+.dashboard-theme #plan a[href*="whatsapp.com"]:hover,
+.dashboard-theme #plan a[href*="api.whatsapp"]:hover,
+.dashboard-theme #plan a[href*="whatsapp"]:hover {
+  background: #1DA851 !important;
+  background-color: #1DA851 !important;
+  color: #ffffff !important;
+  border-color: #1DA851 !important;
+}

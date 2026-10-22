@@ -201,7 +201,23 @@ function ReviewPage() {
       </label>
 
       <button onClick={go} disabled={!draft.trim()} className="btn-gold mt-5 w-full py-4 text-lg"><ExternalLink className="h-5 w-5" />{t.cta}</button>
-      <p className="mt-3 text-center text-sm text-muted-foreground">{t.hint}</p>
+      
+<p className="mt-3 text-center text-sm text-muted-foreground">
+  {t.hint}
+</p>
+
+<p className="mt-4 text-center text-xs text-muted-foreground">
+  Powered by{" "}
+  <a
+    href="https://review-spark-qr-flow.vercel.app/"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="font-semibold text-navy transition hover:text-gold hover:underline"
+  >
+    Review Spark
+  </a>
+</p>
+
     </Shell>
   );
 }
@@ -212,8 +228,9 @@ function Shell({ children, lang = "en" }: { children: React.ReactNode; lang?: La
       <div className="bg-navy-hero h-28" />
       <main className="mx-auto -mt-16 max-w-lg px-4 pb-6">
         <div className="card-premium p-6">{children}</div>
-        <p className="py-6 text-center text-xs text-muted-foreground">Turn Feedback Into Growth · Review Spark</p>
-      </main>
+<p className="py-6 text-center text-xs text-muted-foreground">
+  Turn Feedback Into Growth
+</p>      </main>
     </div>
   );
 }

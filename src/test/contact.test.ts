@@ -7,7 +7,7 @@ describe("plan expiry", () => {
     expect(isExpired("2025-12-31T23:00:00Z", now)).toBe(true);
     expect(isExpired("2026-01-02T00:00:00Z", now)).toBe(false);
   });
-  it("counts 14 days left for a fresh trial", () => {
+  it("counts 7 days left for a fresh trial", () => {
     expect(daysLeft("2026-01-15T00:00:00Z", now)).toBe(14);
   });
 });

@@ -24,6 +24,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import "@/components/dashboard/panels.css";
+import "@/components/dashboard/dashboard-redesign.css";
 import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/app-header";
 import { Skeleton, HonestFooter } from "@/components/brand";
@@ -859,7 +860,7 @@ function ShopForm({
         </div>
       </Field>
 
-      <Field label="Google review link (optional)" error={errors.url}>
+      <Field label="Google review link (required)" error={errors.url}>
         <input
           className="input-ivory"
           value={url}
