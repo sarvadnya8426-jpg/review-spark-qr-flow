@@ -12,8 +12,10 @@ export const Route = createFileRoute("/r/$slug")({
     meta: [
       { title: "Leave a review — Review Spark" },
       { name: "description", content: "Share an honest Google review in English, Hindi or Marathi." },
-      { property: "og:title", content: "Leave a review" },
+      { property: "og:title", content: "Leave a review — Review Spark" },
       { property: "og:description", content: "Share an honest Google review in English, Hindi or Marathi." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ReviewPage,

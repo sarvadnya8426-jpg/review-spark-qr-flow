@@ -1,2 +1,4 @@
-- [ ] Polish owner dashboard and admin panel with isolated styles and shared private navigation.
-- [ ] Verify real signed-in flows and desktop/tablet/mobile presentation; run existing tests and inspect automatic build results.
+- [x] Add safely stored business mobile and optional Maps link with validation.
+- [x] Update creation and existing Business Details, including missing-mobile notice.
+- [x] Verify signed-in saving/reloading, optional empty link, direct-write validation, existing QR controls, 12 tests and automatic build.
+- [ ] Verify new-business creation through the UI: blocked because the signed-in account already owns its permitted business; requires an account without a business.

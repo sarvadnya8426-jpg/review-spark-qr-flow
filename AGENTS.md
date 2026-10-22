@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 - Data access goes through the browser client with RLS; admin-only cross-user reads use security-definer SQL functions guarded by has_role. Why: no server secrets needed and policies stay the single source of truth.
+- Business contact validation lives in src/lib/business-details.ts with matching database validation triggers; Maps links are separate from review destinations. Why: validate browser and direct writes without changing legacy review links.
 - Review draft templates and validation rules live in src/lib/review.ts (pure, tested in src/test/review.test.ts). Why: keeps the public page logic testable.
 - Contact links and plan helpers live in src/lib/contact.ts; plan columns are protected by a DB trigger so only admins can change them. Why: one place to edit contacts, owners can't self-upgrade.
 
