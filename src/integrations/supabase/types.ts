@@ -17,11 +17,13 @@ export type Database = {
       businesses: {
         Row: {
           created_at: string
+          google_maps_url: string | null
           google_review_url: string
           hidden_tag_ids: string[]
           id: string
           is_active: boolean
           logo_url: string | null
+          mobile_number: string | null
           name: string
           owner_id: string
           plan: string
@@ -30,11 +32,13 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          google_maps_url?: string | null
           google_review_url?: string
           hidden_tag_ids?: string[]
           id?: string
           is_active?: boolean
           logo_url?: string | null
+          mobile_number?: string | null
           name: string
           owner_id: string
           plan?: string
@@ -43,11 +47,13 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          google_maps_url?: string | null
           google_review_url?: string
           hidden_tag_ids?: string[]
           id?: string
           is_active?: boolean
           logo_url?: string | null
+          mobile_number?: string | null
           name?: string
           owner_id?: string
           plan?: string
