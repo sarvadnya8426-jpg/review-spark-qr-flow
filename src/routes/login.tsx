@@ -12,6 +12,8 @@ export const Route = createFileRoute("/login")({
       { name: "description", content: "Sign in or create your Review Spark account." },
       { property: "og:title", content: "Sign in — Review Spark" },
       { property: "og:description", content: "Sign in or create your Review Spark account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Login,
