@@ -1,3 +1,4 @@
-- [ ] Add safely stored business mobile and optional Maps link with validation.
-- [ ] Update creation and existing Business Details, including missing-mobile notice.
-- [ ] Verify signed-in saving, compatibility, validation tests and automatic build results.
+- [x] Add safely stored business mobile and optional Maps link with validation.
+- [x] Update creation and existing Business Details, including missing-mobile notice.
+- [x] Verify signed-in saving/reloading, optional empty link, direct-write validation, existing QR controls, 12 tests and automatic build.
+- [ ] Verify new-business creation through the UI: blocked because the signed-in account already owns its permitted business; requires an account without a business.
