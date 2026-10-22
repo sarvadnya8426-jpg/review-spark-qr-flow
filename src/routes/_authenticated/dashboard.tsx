@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/app-header";
 import { Skeleton, HonestFooter } from "@/components/brand";
 import { isValidGoogleUrl, slugify, SLUG_RE } from "@/lib/review";
+import { googleMapsUrlSchema, hasBusinessMobile, mobileNumberSchema } from "@/lib/business-details";
 import {
   CONTACT,
   daysLeft,
@@ -159,7 +160,7 @@ function Dashboard() {
 
   const steps = biz
     ? [
-        { label: "Add shop details", done: !!biz.google_review_url },
+        { label: "Add shop details", done: hasBusinessMobile(biz.mobile_number) },
         {
           label: "Choose words",
           done:
@@ -256,6 +257,16 @@ function Dashboard() {
             {biz && <PlanCard biz={biz} />}
 
             {biz && <Stats events={events} />}
+
+            {biz && !hasBusinessMobile(biz.mobile_number) && (
+              <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted p-4 text-sm">
+                <span>Add your business mobile number to complete your profile.</span>
+                <Button variant="ghost" className="btn-outline" onClick={() => {
+                  document.getElementById("business-details")?.scrollIntoView({ block: "center" });
+                  document.getElementById("business-mobile")?.focus({ preventScroll: true });
+                }}>Complete Profile</Button>
+              </div>
+            )}
 
             <div className="grid gap-6 lg:grid-cols-2">
               <ShopForm
@@ -500,9 +511,11 @@ function ShopForm({
   const [slug, setSlug] = useState(biz?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(!!biz);
   const [url, setUrl] = useState(biz?.google_review_url ?? "");
+  const [mobile, setMobile] = useState(biz?.mobile_number ?? (biz ? "" : "+91 "));
+  const [mapsUrl, setMapsUrl] = useState(biz?.google_maps_url ?? "");
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<
-    Partial<Record<"name" | "slug" | "url", string>>
+    Partial<Record<"name" | "slug" | "url" | "mobile" | "mapsUrl", string>>
   >({});
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoBusy, setLogoBusy] = useState(false);
@@ -512,8 +525,10 @@ function ShopForm({
     setSlug(biz?.slug ?? "");
     setSlugTouched(!!biz);
     setUrl(biz?.google_review_url ?? "");
+    setMobile(biz?.mobile_number ?? (biz ? "" : "+91 "));
+    setMapsUrl(biz?.google_maps_url ?? "");
     setLogoFile(null);
-  }, [biz?.id, biz?.name, biz?.slug, biz?.google_review_url]);
+  }, [biz?.id, biz?.name, biz?.slug, biz?.google_review_url, biz?.mobile_number, biz?.google_maps_url]);
 
   // Extract a Storage object path only from this bucket's public URL.
   function getLogoStoragePath(logoUrl: string | null | undefined) {
@@ -717,7 +732,7 @@ function ShopForm({
     event.preventDefault();
 
     const validationErrors: Partial<
-      Record<"name" | "slug" | "url", string>
+      Record<"name" | "slug" | "url" | "mobile" | "mapsUrl", string>
     > = {};
 
     if (!name.trim()) {
@@ -729,9 +744,18 @@ function ShopForm({
         "Use lowercase letters, numbers and hyphens only.";
     }
 
-    if (!isValidGoogleUrl(url)) {
+    if (url.trim() && !isValidGoogleUrl(url)) {
       validationErrors.url =
         "Link must start with https://g.page/, https://search.google.com/ or https://maps.app.goo.gl/";
+    }
+
+    const mobileResult = mobileNumberSchema.safeParse(mobile);
+    const mapsResult = googleMapsUrlSchema.safeParse(mapsUrl);
+    if ((!biz || mobile.trim() || hasBusinessMobile(biz.mobile_number)) && !mobileResult.success) {
+      validationErrors.mobile = mobileResult.error.issues[0]?.message ?? "Enter a valid business mobile number.";
+    }
+    if (!mapsResult.success) {
+      validationErrors.mapsUrl = mapsResult.error.issues[0]?.message ?? "Enter a valid Google Maps link.";
     }
 
     setErrors(validationErrors);
@@ -759,6 +783,8 @@ function ShopForm({
         name: name.trim(),
         slug,
         google_review_url: url.trim(),
+        ...(mobileResult.success ? { mobile_number: mobileResult.data } : {}),
+        google_maps_url: mapsResult.success ? mapsResult.data || null : null,
       };
 
       const result = biz
@@ -791,6 +817,19 @@ function ShopForm({
     >
       <h2 className="text-xl text-navy">Shop details</h2>
 
+      <fieldset id="business-details" className="space-y-4 border-b border-border pb-4">
+        <legend className="mb-3 text-lg font-medium text-navy">Business Details</legend>
+        <Field label="Business Mobile Number" error={errors.mobile}>
+          <input id="business-mobile" type="tel" autoComplete="tel" className="input-ivory" value={mobile}
+            onChange={(event) => setMobile(event.target.value)} maxLength={32}
+            required={!biz || hasBusinessMobile(biz.mobile_number)} placeholder="+91 98765 43210" />
+        </Field>
+        <Field label="Google Maps / Google Business Profile Link (optional)" error={errors.mapsUrl}>
+          <input type="url" className="input-ivory" value={mapsUrl} onChange={(event) => setMapsUrl(event.target.value)}
+            maxLength={2048} placeholder="https://maps.app.goo.gl/..." />
+        </Field>
+      </fieldset>
+
       <Field label="Shop name" error={errors.name}>
         <input
           className="input-ivory"
@@ -820,7 +859,7 @@ function ShopForm({
         </div>
       </Field>
 
-      <Field label="Google review link" error={errors.url}>
+      <Field label="Google review link (optional)" error={errors.url}>
         <input
           className="input-ivory"
           value={url}
@@ -921,7 +960,7 @@ function Field({
   children,
 }: {
   label: string;
-  error?: string;
+  error?: string | undefined;
   children: React.ReactNode;
 }) {
   return (
