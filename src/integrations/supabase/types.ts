@@ -21,6 +21,7 @@ export type Database = {
           hidden_tag_ids: string[]
           id: string
           is_active: boolean
+          logo_url: string | null
           name: string
           owner_id: string
           plan: string
@@ -33,6 +34,7 @@ export type Database = {
           hidden_tag_ids?: string[]
           id?: string
           is_active?: boolean
+          logo_url?: string | null
           name: string
           owner_id: string
           plan?: string
@@ -45,6 +47,7 @@ export type Database = {
           hidden_tag_ids?: string[]
           id?: string
           is_active?: boolean
+          logo_url?: string | null
           name?: string
           owner_id?: string
           plan?: string
