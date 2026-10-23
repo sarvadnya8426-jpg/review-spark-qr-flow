@@ -45,6 +45,19 @@ import {
   type QrCardTemplate,
 } from "@/lib/qr";
 
+
+import {
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+
+
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
@@ -420,55 +433,163 @@ function PlanCard({ biz }: { biz: Biz }) {
   );
 }
 
+
+
+
 function Stats({ events }: { events: Ev[] }) {
-  const [days, setDays] = useState<7 | 30>(7);
+  const [days, setDays] = useState<"today" | 7 | 30>(7);
 
-  const stats = useMemo(() => {
-    const since = Date.now() - days * 864e5;
-    const filtered = events.filter(
-      (event) => new Date(event.created_at).getTime() >= since,
-    );
+  
+const analytics = useMemo(() => {
+  const now = new Date();
 
-    const count = (type: string) =>
-      filtered.filter((event) => event.type === type).length;
+  const startOfToday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+  );
 
-    return {
-      scan: count("scan"),
-      copy: count("copy"),
-      click: count("google_click"),
-    };
-  }, [events, days]);
+  const startDate =
+    days === "today"
+      ? startOfToday
+      : new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 
-  const conversion = stats.scan
-    ? Math.round((stats.click / stats.scan) * 100)
+  const filtered = events.filter((event) => {
+    const time = new Date(event.created_at).getTime();
+    return time >= startDate.getTime() && time <= now.getTime();
+  });
+
+  const count = (type: string) =>
+    filtered.filter((event) => event.type === type).length;
+
+  const chart: {
+    dateKey: string;
+    date: string;
+    scans: number;
+    copies: number;
+    clicks: number;
+  }[] = [];
+
+  if (days === "today") {
+    // One data point per hour, including the current hour.
+    for (let hour = 0; hour <= now.getHours(); hour++) {
+      chart.push({
+        dateKey: `${startOfToday.toISOString().slice(0, 10)}-${String(hour).padStart(2, "0")}`,
+        date: `${String(hour).padStart(2, "0")}:00`,
+        scans: 0,
+        copies: 0,
+        clicks: 0,
+      });
+    }
+
+    for (const event of filtered) {
+      const hour = new Date(event.created_at).getHours();
+      const bucket = chart[hour];
+
+      if (!bucket) continue;
+
+      if (event.type === "scan") bucket.scans += 1;
+      if (event.type === "copy") bucket.copies += 1;
+      if (event.type === "google_click") bucket.clicks += 1;
+    }
+  } else {
+    const chartStart = new Date(startDate);
+    chartStart.setHours(0, 0, 0, 0);
+
+    const chartEnd = new Date(now);
+    chartEnd.setHours(0, 0, 0, 0);
+
+    const byDate = new Map<string, (typeof chart)[number]>();
+
+    for (
+      const day = new Date(chartStart);
+      day <= chartEnd;
+      day.setDate(day.getDate() + 1)
+    ) {
+      const dateKey = [
+        day.getFullYear(),
+        String(day.getMonth() + 1).padStart(2, "0"),
+        String(day.getDate()).padStart(2, "0"),
+      ].join("-");
+
+      const bucket = {
+        dateKey,
+        date: day.toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short",
+        }),
+        scans: 0,
+        copies: 0,
+        clicks: 0,
+      };
+
+      chart.push(bucket);
+      byDate.set(dateKey, bucket);
+    }
+
+    for (const event of filtered) {
+      const eventDate = new Date(event.created_at);
+      const dateKey = [
+        eventDate.getFullYear(),
+        String(eventDate.getMonth() + 1).padStart(2, "0"),
+        String(eventDate.getDate()).padStart(2, "0"),
+      ].join("-");
+
+      const bucket = byDate.get(dateKey);
+      if (!bucket) continue;
+
+      if (event.type === "scan") bucket.scans += 1;
+      if (event.type === "copy") bucket.copies += 1;
+      if (event.type === "google_click") bucket.clicks += 1;
+    }
+  }
+
+  return {
+    scan: count("scan"),
+    copy: count("copy"),
+    click: count("google_click"),
+    chart,
+  };
+}, [events, days]);
+
+
+  const conversion = analytics.scan
+    ? Math.round((analytics.click / analytics.scan) * 100)
     : 0;
 
   const cards = [
-    ["Scans", stats.scan, ScanLine],
-    ["Copies", stats.copy, Copy],
-    ["Google clicks", stats.click, MousePointerClick],
+    ["Scans", analytics.scan, ScanLine],
+    ["Copies", analytics.copy, Copy],
+    ["Google clicks", analytics.click, MousePointerClick],
     ["Conversion", `${conversion}%`, TrendingUp],
   ] as const;
 
   return (
-    <section id="activity">
-      <div className="mb-3 flex items-center justify-between">
+    <section id="activity" className="space-y-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl text-navy">Your numbers</h2>
 
-        <div className="rounded-full bg-muted p-1 text-sm">
-          {([7, 30] as const).map((dayCount) => (
+        <div className="flex rounded-full bg-muted p-1 text-sm">
+          {(
+            [
+              { value: "today", label: "Today" },
+              { value: 7, label: "7 days" },
+              { value: 30, label: "30 days" },
+            ] as const
+          ).map((option) => (
             <Button
+              key={option.value}
+              type="button"
               variant="ghost"
-              aria-pressed={days === dayCount}
-              key={dayCount}
-              onClick={() => setDays(dayCount)}
-              className={`rounded-full px-4 py-1.5 transition-all ${
-                days === dayCount
+              aria-pressed={days === option.value}
+              onClick={() => setDays(option.value)}
+              className={`rounded-full px-3 py-1.5 transition-all sm:px-4 ${
+                days === option.value
                   ? "bg-card text-navy shadow"
                   : "text-muted-foreground"
               }`}
             >
-              {dayCount} days
+              {option.label}
             </Button>
           ))}
         </div>
@@ -491,12 +612,119 @@ function Stats({ events }: { events: Ev[] }) {
         ))}
       </div>
 
-      <p className="mt-2 text-xs text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         Conversion = Google clicks ÷ scans.
       </p>
+
+      <div className="card-premium p-4 sm:p-6">
+        <div className="mb-5">
+          
+<h3 className="text-lg font-semibold text-navy">
+  {days === "today" ? "Hourly activity" : "Daily activity"}
+</h3>
+<p className="mt-1 text-sm text-muted-foreground">
+  {days === "today"
+    ? "Scans, copies, and Google clicks by hour today."
+    : "Scans, copies, and Google clicks for the selected period."}
+</p>
+
+        </div>
+
+        <div className="h-72 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={analytics.chart}
+              margin={{ top: 8, right: 8, left: -18, bottom: 4 }}
+            >
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke="currentColor"
+                opacity={0.12}
+              />
+
+              <XAxis
+                dataKey="date"
+                tick={{ fontSize: 12 }}
+                tickLine={false}
+                axisLine={false}
+              />
+
+              <YAxis
+                allowDecimals={false}
+                tick={{ fontSize: 12 }}
+                tickLine={false}
+                axisLine={false}
+                width={32}
+              />
+
+              <Tooltip
+                labelFormatter={(_, payload) =>
+                  payload?.[0]?.payload?.date
+                    ? `${payload[0].payload.date}`
+                    : ""
+                }
+              />
+
+              <Legend wrapperStyle={{ fontSize: 12 }} />
+
+              <Line
+                type="linear"
+                dataKey="scans"
+                name="Scans"
+                stroke="#17365D"
+                strokeWidth={2.5}
+                dot={{ r: 3, fill: "#17365D" }}
+                activeDot={{ r: 5 }}
+              />
+
+              <Line
+                type="linear"
+                dataKey="copies"
+                name="Copies"
+                stroke="#C9A227"
+                strokeWidth={3}
+                strokeDasharray="6 4"
+                dot={{
+                  r: 4,
+                  fill: "#C9A227",
+                  stroke: "#FFFFFF",
+                  strokeWidth: 1,
+                }}
+                activeDot={{ r: 6 }}
+              />
+
+              {/* IMPORTANT: the chart data property is "clicks". */}
+              <Line
+                type="linear"
+                dataKey="clicks"
+                name="Google clicks"
+                stroke="#2F855A"
+                strokeWidth={2.5}
+                dot={{ r: 4, fill: "#2F855A" }}
+                activeDot={{ r: 6 }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+
+        {analytics.chart.every(
+          (day) =>
+            day.scans === 0 &&
+            day.copies === 0 &&
+            day.clicks === 0,
+        ) && (
+          <p className="mt-3 text-center text-sm text-muted-foreground">
+            No review activity recorded for this period yet.
+          </p>
+        )}
+      </div>
     </section>
   );
 }
+
+
+
 
 
 function ShopForm({
