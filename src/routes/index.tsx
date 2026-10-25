@@ -198,6 +198,35 @@ function Landing() {
 
   const [open, setOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const [pastHero, setPastHero] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
+    });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setPastHero(!entry.isIntersecting);
+      },
+      { threshold: 0 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -214,8 +243,8 @@ function Landing() {
   }, []);
 
   return (
-    <div className="min-h-screen pb-20 md:pb-0">
-      <header className="glass-header sticky top-0 z-40">
+    <div className="min-h-screen pb-24 md:pb-0">
+      <header className="nav-solid sticky top-0 z-40">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Logo light />
 
@@ -232,9 +261,11 @@ function Landing() {
 
             <AuthButton />
 
-            <Link to="/login" className="btn-gold !px-5 !py-2">
-              Get started
-            </Link>
+            {!user && (
+              <Link to="/login" className="btn-gold !px-5 !py-2">
+                Get started
+              </Link>
+            )}
           </nav>
 
           <button
