@@ -404,7 +404,7 @@ function Landing() {
 
       <section
         id="faq"
-        className="mx-auto max-w-3xl scroll-mt-24 px-6 py-24"
+        className="mx-auto max-w-3xl scroll-mt-24 px-6 py-12 md:py-24"
       >
         <h2 className="reveal text-center text-4xl text-navy">Questions</h2>
         <div className="gold-divider mx-auto mt-4" />
@@ -434,7 +434,7 @@ function Landing() {
 
       <section
         id="contact"
-        className="mx-auto max-w-4xl scroll-mt-24 px-6 pb-24"
+        className="mx-auto max-w-4xl scroll-mt-24 px-6 pb-12 md:pb-24"
       >
         <h2 className="reveal text-center text-4xl text-navy">Contact us</h2>
         <div className="gold-divider mx-auto mt-4" />
@@ -451,6 +451,10 @@ function Landing() {
             </div>
 
             <h3 className="mt-5 text-xl text-navy">WhatsApp</h3>
+
+            <p className="mt-1 font-semibold text-navy">
+              {CONTACT.whatsappDisplay}
+            </p>
 
             <p className="mt-2 text-muted-foreground">
               Chat with us for plans, setup help or questions.
@@ -475,7 +479,7 @@ function Landing() {
         </div>
       </section>
 
-      <section className="px-6 pb-24">
+      <section className="px-6 pb-12 md:pb-24">
         <div className="bg-navy-hero reveal relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] px-8 py-16 text-center">
           <div className="hero-glow" aria-hidden />
 
@@ -560,7 +564,7 @@ function Demo() {
     stars: 5,
     length: "short",
     seed,
-  });
+  }).replace(/\s*💯/g, "");
 
   const toggle = (i: number) =>
     setSel(
@@ -572,7 +576,7 @@ function Demo() {
     );
 
   return (
-    <section id="demo" className="scroll-mt-24 bg-muted/50 px-6 py-24">
+    <section id="demo" className="scroll-mt-24 bg-muted/50 px-6 py-12 md:py-24">
       <div className="mx-auto max-w-3xl">
         <h2 className="reveal text-center text-4xl text-navy">Try it live</h2>
         <div className="gold-divider mx-auto mt-4" />
@@ -589,7 +593,7 @@ function Demo() {
               ))}
             </div>
 
-            <div className="rounded-full bg-muted p-1 text-sm">
+            <div className="shrink-0 whitespace-nowrap rounded-full bg-muted p-1 text-sm">
               {(["en", "hi", "mr"] as const).map((l) => (
                 <button
                   key={l}
