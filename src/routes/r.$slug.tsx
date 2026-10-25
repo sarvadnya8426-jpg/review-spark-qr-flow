@@ -9,6 +9,7 @@ import {
   Star,
   ExternalLink,
   StoreIcon,
+  Instagram,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/r/$slug")({
 
 type Biz = Pick<
   Tables<"businesses">,
-  "id" | "name" | "google_review_url" | "hidden_tag_ids" | "logo_url"
+  "id" | "name" | "google_review_url" | "hidden_tag_ids" | "logo_url" | "instagram_url"
 >;
 
 type Tag = Tables<"tags">;
@@ -95,6 +96,21 @@ const UI = {
       "हे रिव्ह्यू पेज सध्या सक्रिय नाही. कृपया दुकानाकडून नवीन QR कोड घ्या.",
   },
 } as const;
+
+function getInstagramUrl(value: string | null | undefined): string | null {
+  if (!value?.trim()) return null;
+  try {
+    const url = new URL(value.trim());
+    if (
+      url.protocol !== "https:" ||
+      !["instagram.com", "www.instagram.com", "m.instagram.com"].includes(url.hostname.toLowerCase()) ||
+      url.pathname.split("/").filter(Boolean).length < 1
+    ) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
 
 function label(tag: Tag, lang: Lang): string {
   if (lang === "hi") return tag.label_hi || tag.label_en;
@@ -190,7 +206,7 @@ function ReviewPage() {
         const { data: business, error: businessError } = await supabase
           .from("businesses")
           .select(
-            "id,name,google_review_url,hidden_tag_ids,logo_url",
+            "id,name,google_review_url,hidden_tag_ids,logo_url,instagram_url",
           )
           .eq("slug", slug)
           .eq("is_active", true)
@@ -390,8 +406,23 @@ function ReviewPage() {
     );
   }
 
+  const instagramHref = getInstagramUrl(biz.instagram_url);
+
   return (
     <Shell lang={lang}>
+      {instagramHref && (
+        <a
+          href={instagramHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Visit ${biz.name} on Instagram`}
+          title={`Visit ${biz.name} on Instagram`}
+          className="fixed bottom-5 right-5 z-50 flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg transition-transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-pink-300"
+          style={{ background: "linear-gradient(135deg, #833ab4 0%, #fd1d1d 55%, #fcb045 100%)" }}
+        >
+          <Instagram className="h-6 w-6" />
+        </a>
+      )}
       {/* Language selector */}
       <div className="mx-auto grid w-full max-w-xs grid-cols-3 rounded-full bg-muted p-1 text-sm animate-fade-up">
         {(

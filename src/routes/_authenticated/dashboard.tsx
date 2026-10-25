@@ -91,6 +91,19 @@ const flag = (id: string, key: string) =>
 const setFlag = (id: string, key: string) =>
   localStorage.setItem(`rb:${id}:${key}`, "1");
 
+function isValidInstagramUrl(value: string): boolean {
+  try {
+    const url = new URL(value.trim());
+    return (
+      url.protocol === "https:" &&
+      ["instagram.com", "www.instagram.com", "m.instagram.com"].includes(url.hostname.toLowerCase()) &&
+      url.pathname.split("/").filter(Boolean).length >= 1
+    );
+  } catch {
+    return false;
+  }
+}
+
 function Dashboard() {
   const { user } = Route.useRouteContext();
 
@@ -742,9 +755,10 @@ function ShopForm({
   const [url, setUrl] = useState(biz?.google_review_url ?? "");
   const [mobile, setMobile] = useState(biz?.mobile_number ?? (biz ? "" : "+91 "));
   const [mapsUrl, setMapsUrl] = useState(biz?.google_maps_url ?? "");
+  const [instagramUrl, setInstagramUrl] = useState(biz?.instagram_url ?? "");
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<
-    Partial<Record<"name" | "slug" | "url" | "mobile" | "mapsUrl", string>>
+    Partial<Record<"name" | "slug" | "url" | "mobile" | "mapsUrl" | "instagramUrl", string>>
   >({});
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoBusy, setLogoBusy] = useState(false);
@@ -756,8 +770,9 @@ function ShopForm({
     setUrl(biz?.google_review_url ?? "");
     setMobile(biz?.mobile_number ?? (biz ? "" : "+91 "));
     setMapsUrl(biz?.google_maps_url ?? "");
+    setInstagramUrl(biz?.instagram_url ?? "");
     setLogoFile(null);
-  }, [biz?.id, biz?.name, biz?.slug, biz?.google_review_url, biz?.mobile_number, biz?.google_maps_url]);
+  }, [biz?.id, biz?.name, biz?.slug, biz?.google_review_url, biz?.mobile_number, biz?.google_maps_url, biz?.instagram_url]);
 
   // Extract a Storage object path only from this bucket's public URL.
   function getLogoStoragePath(logoUrl: string | null | undefined) {
@@ -961,7 +976,7 @@ function ShopForm({
     event.preventDefault();
 
     const validationErrors: Partial<
-      Record<"name" | "slug" | "url" | "mobile" | "mapsUrl", string>
+      Record<"name" | "slug" | "url" | "mobile" | "mapsUrl" | "instagramUrl", string>
     > = {};
 
     if (!name.trim()) {
@@ -985,6 +1000,9 @@ function ShopForm({
     }
     if (!mapsResult.success) {
       validationErrors.mapsUrl = mapsResult.error.issues[0]?.message ?? "Enter a valid Google Maps link.";
+    }
+    if (instagramUrl.trim() && !isValidInstagramUrl(instagramUrl)) {
+      validationErrors.instagramUrl = "Enter a valid Instagram profile URL (https://www.instagram.com/username).";
     }
 
     setErrors(validationErrors);
@@ -1014,6 +1032,7 @@ function ShopForm({
         google_review_url: url.trim(),
         ...(mobileResult.success ? { mobile_number: mobileResult.data } : {}),
         google_maps_url: mapsResult.success ? mapsResult.data || null : null,
+        instagram_url: instagramUrl.trim() || null,
       };
 
       const result = biz
@@ -1056,6 +1075,19 @@ function ShopForm({
         <Field label="Google Maps / Google Business Profile Link (optional)" error={errors.mapsUrl}>
           <input type="url" className="input-ivory" value={mapsUrl} onChange={(event) => setMapsUrl(event.target.value)}
             maxLength={2048} placeholder="https://maps.app.goo.gl/..." />
+        </Field>
+        <Field label="Instagram Profile URL (optional)" error={errors.instagramUrl}>
+          <input
+            type="url"
+            className="input-ivory"
+            value={instagramUrl}
+            onChange={(event) => setInstagramUrl(event.target.value)}
+            maxLength={2048}
+            placeholder="https://www.instagram.com/yourshop/"
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            Customers can open your Instagram profile from your review page.
+          </p>
         </Field>
       </fieldset>
 

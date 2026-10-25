@@ -16,6 +16,7 @@ import {
   Percent,
   Phone,
   MessageCircle,
+  Instagram,
   CalendarClock,
   RefreshCw,
   Building2,
@@ -81,6 +82,7 @@ type Row = {
   name: string;
   google_review_url: string;
   mobile_number: string | null;
+  instagram_url: string | null;
   is_active: boolean;
   created_at: string;
   plan: string;
@@ -174,6 +176,19 @@ function getStatusStyle(status: Exclude<PlanStatus, "All">) {
   }
 }
 
+function isValidInstagramUrl(value: string): boolean {
+  try {
+    const url = new URL(value.trim());
+    return (
+      url.protocol === "https:" &&
+      ["instagram.com", "www.instagram.com", "m.instagram.com"].includes(url.hostname.toLowerCase()) &&
+      url.pathname.split("/").filter(Boolean).length >= 1
+    );
+  } catch {
+    return false;
+  }
+}
+
 function Admin() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -198,13 +213,14 @@ function Admin() {
     const rawRows = data ?? [];
     const ids = rawRows.map((r) => r.id);
 
-    // Keep the existing RPC unchanged and retrieve contact numbers separately.
+    // Keep the existing RPC unchanged and retrieve contact details separately.
     let phoneMap = new Map<string, string | null>();
+    let instagramMap = new Map<string, string | null>();
 
     if (ids.length > 0) {
       const { data: phoneRows, error: phoneError } = await supabase
         .from("businesses")
-        .select("id, mobile_number")
+        .select("id, mobile_number, instagram_url")
         .in("id", ids);
 
       if (phoneError) {
@@ -218,6 +234,11 @@ function Admin() {
             (item) => [item.id, item.mobile_number] as [string, string | null],
           ),
         );
+        instagramMap = new Map<string, string | null>(
+          (phoneRows ?? []).map(
+            (item) => [item.id, item.instagram_url] as [string, string | null],
+          ),
+        );
       }
     }
 
@@ -225,6 +246,7 @@ function Admin() {
       rawRows.map((r) => ({
         ...r,
         mobile_number: phoneMap.get(r.id) ?? null,
+        instagram_url: instagramMap.get(r.id) ?? null,
         scans: Number(r.scans),
         copies: Number(r.copies),
         clicks: Number(r.clicks),
@@ -246,6 +268,7 @@ function Admin() {
           r.slug,
           r.owner_email ?? "",
           r.mobile_number ?? "",
+          r.instagram_url ?? "",
         ].some((value) => value.toLowerCase().includes(search));
 
         const matchesStatus =
@@ -327,6 +350,7 @@ function Admin() {
       "Name",
       "Owner email",
       "Mobile number",
+      "Instagram URL",
       "Slug",
       "Scans",
       "Copies",
@@ -347,6 +371,7 @@ function Admin() {
         r.name,
         r.owner_email,
         r.mobile_number,
+        r.instagram_url,
         r.slug,
         r.scans,
         r.copies,
@@ -561,7 +586,7 @@ function Admin() {
                 <input
                   className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-50"
                   aria-label="Search businesses"
-                  placeholder="Search business, email, mobile or slug..."
+                  placeholder="Search business, email, mobile, Instagram or slug..."
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                 />
@@ -689,6 +714,11 @@ function Admin() {
                     )}`
                   : undefined;
 
+                  const instagramUrl =
+  r.instagram_url && isValidInstagramUrl(r.instagram_url)
+    ? r.instagram_url
+    : undefined;
+
                 return (
                   <article
                     key={r.id}
@@ -794,39 +824,53 @@ function Admin() {
                             </div>
                           </div>
 
-                          <div className="flex flex-wrap gap-2 pt-1">
-                            {hasPhone ? (
-                              <>
-                                <a
-                                  href={whatsappUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1fb85a] focus:outline-none focus:ring-4 focus:ring-emerald-100"
-                                  title={`Message ${r.name} on WhatsApp`}
-                                >
-                                  <MessageCircle className="h-4 w-4" />
-                                  WhatsApp owner
-                                </a>
+                          
+<div className="flex flex-wrap gap-2 pt-1">
+  {hasPhone ? (
+    <>
+      <a
+        href={whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1fb85a] focus:outline-none focus:ring-4 focus:ring-emerald-100"
+        title={`Message ${r.name} on WhatsApp`}
+      >
+        <MessageCircle className="h-4 w-4" />
+        WhatsApp owner
+      </a>
 
-                                <a
-                                  href={`tel:+${phoneDigits}`}
-                                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
-                                  title={`Call ${r.name}`}
-                                >
-                                  <Phone className="h-4 w-4" />
-                                  Call
-                                </a>
-                              </>
-                            ) : (
-                              <div className="flex items-start gap-2 rounded-xl border border-amber-100 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
-                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                                <span>
-                                  No valid contact number. Use Edit details to
-                                  add a mobile number.
-                                </span>
-                              </div>
-                            )}
-                          </div>
+      <a
+        href={`tel:+${phoneDigits}`}
+        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
+        title={`Call ${r.name}`}
+      >
+        <Phone className="h-4 w-4" />
+        Call
+      </a>
+    </>
+  ) : (
+    <div className="flex items-start gap-2 rounded-xl border border-amber-100 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+      <span>
+        No valid contact number. Use Edit details to add a mobile number.
+      </span>
+    </div>
+  )}
+
+  {r.instagram_url && isValidInstagramUrl(r.instagram_url) && (
+    <a
+      href={r.instagram_url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-pink-700 shadow-sm transition hover:bg-pink-50 focus:outline-none focus:ring-4 focus:ring-pink-100"
+      title={`Visit ${r.name} on Instagram`}
+    >
+      <Instagram className="h-4 w-4" />
+      Instagram
+    </a>
+  )}
+</div>
+
                         </div>
                       </div>
 
@@ -959,6 +1003,9 @@ function Admin() {
                       </p>
 
                       <div className="flex flex-wrap gap-2">
+
+
+
                         <a
                           href={`/r/${r.slug}`}
                           target="_blank"
@@ -1050,6 +1097,7 @@ function EditDialog({
   const [slug, setSlug] = useState(row.slug);
   const [url, setUrl] = useState(row.google_review_url);
   const [mobile, setMobile] = useState(row.mobile_number ?? "");
+  const [instagramUrl, setInstagramUrl] = useState(row.instagram_url ?? "");
   const [plan, setPlan] = useState<Plan>(row.plan as Plan);
   const [exp, setExp] = useState(row.plan_expires_at?.slice(0, 10) ?? "");
   const [busy, setBusy] = useState(false);
@@ -1086,6 +1134,11 @@ function EditDialog({
       return;
     }
 
+    if (instagramUrl.trim() && !isValidInstagramUrl(instagramUrl)) {
+      toast.error("Enter a valid Instagram profile URL.");
+      return;
+    }
+
     setBusy(true);
 
     const { data: free, error: slugError } = await supabase.rpc(
@@ -1108,6 +1161,7 @@ function EditDialog({
         slug,
         google_review_url: url.trim(),
         mobile_number: cleanedMobile || null,
+        instagram_url: instagramUrl.trim() || null,
         plan,
         plan_expires_at: new Date(`${exp}T23:59:59`).toISOString(),
       })
@@ -1173,6 +1227,17 @@ function EditDialog({
               value={mobile}
               onChange={(e) => setMobile(e.target.value)}
               placeholder="e.g. +91 98765 43210"
+            />
+          </label>
+
+          <label className="block text-sm font-medium">
+            Instagram profile URL (optional)
+            <input
+              className="input-ivory mt-1"
+              type="url"
+              value={instagramUrl}
+              onChange={(e) => setInstagramUrl(e.target.value)}
+              placeholder="https://www.instagram.com/yourshop/"
             />
           </label>
 
