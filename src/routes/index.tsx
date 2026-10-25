@@ -301,61 +301,70 @@ function Landing() {
         )}
       </header>
 
-      <section className="bg-navy-hero relative -mt-[73px] overflow-hidden pt-[73px]">
+      <section
+        ref={heroRef}
+        className="bg-navy-hero relative -mt-[73px] overflow-hidden pt-[73px]"
+      >
         <div className="hero-glow" aria-hidden />
-        <div className="relative mx-auto max-w-4xl px-6 pb-28 pt-20 text-center">
-          <p className="animate-fade-up text-sm uppercase tracking-[0.25em] text-gold-light">
-            For local shops
-          </p>
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pb-16 pt-12 md:pb-28 md:pt-20 lg:grid-cols-2">
+          <div className="text-center lg:text-left">
+            <p className="animate-fade-up text-sm uppercase tracking-[0.25em] text-gold-light">
+              For local shops
+            </p>
 
-          <h1
-            className="animate-fade-up mt-5 text-5xl leading-tight md:text-7xl"
-            style={{ animationDelay: "80ms" }}
-          >
-            Turn happy customers into{" "}
-            <span className="text-gold-gradient italic">Google</span> reviews
-          </h1>
-
-          <p
-            className="animate-fade-up mx-auto mt-6 max-w-xl text-lg text-ivory/75"
-            style={{ animationDelay: "160ms" }}
-          >
-            Branded QR codes with pre-written, editable review suggestions that
-            make Google reviews easier to write and share. Track every scan,
-            copy, and review-page visit from one beautiful dashboard.
-          </p>
-
-          <div
-            className="animate-fade-up mt-10 flex flex-wrap justify-center gap-3"
-            style={{ animationDelay: "240ms" }}
-          >
-            <Link to="/login" className="btn-gold px-8 py-4 text-lg">
-              Get started
-            </Link>
-
-            <a
-              href="#demo"
-              className="inline-flex items-center rounded-full border border-gold/50 px-8 py-4 text-lg text-ivory transition hover:bg-ivory/10"
+            <h1
+              className="animate-fade-up mt-5 text-4xl leading-tight md:text-6xl lg:text-7xl"
+              style={{ animationDelay: "80ms" }}
             >
-              Try it live
-            </a>
+              Turn happy customers into{" "}
+              <span className="text-gold-gradient italic">Google</span> reviews
+            </h1>
+
+            <p
+              className="animate-fade-up mx-auto mt-6 max-w-xl text-base text-ivory/75 md:text-lg lg:mx-0"
+              style={{ animationDelay: "160ms" }}
+            >
+              Branded QR codes with editable review suggestions that make
+              Google reviews easy to write. Track every scan from one
+              dashboard.
+            </p>
+
+            <div
+              className="animate-fade-up mt-8 flex flex-wrap justify-center gap-3 md:mt-10 lg:justify-start"
+              style={{ animationDelay: "240ms" }}
+            >
+              <Link to="/login" className="btn-gold px-8 py-4 text-lg">
+                Get started
+              </Link>
+
+              <a
+                href="#demo"
+                className="inline-flex items-center rounded-full border border-gold/50 px-8 py-4 text-lg text-ivory transition hover:bg-ivory/10"
+              >
+                Try it live
+              </a>
+            </div>
           </div>
+
+          <HeroVisual />
         </div>
       </section>
 
-      <section className="mx-auto -mt-14 grid max-w-6xl gap-6 px-6 md:grid-cols-3">
+      <section className="mx-auto -mt-8 grid max-w-6xl gap-4 px-6 md:-mt-14 md:grid-cols-3 md:gap-6">
         {features.map((f, i) => (
           <div
             key={f.title}
-            className="card-premium reveal hover-lift relative p-8"
+            className="card-premium reveal hover-lift relative flex items-start gap-4 p-5 md:block md:p-8"
             style={{ transitionDelay: `${i * 90}ms` }}
           >
-            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-navy text-gold-light">
+            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-navy text-gold-light">
               <f.icon className="h-6 w-6" />
             </div>
 
-            <h3 className="mt-5 text-xl text-navy">{f.title}</h3>
-            <p className="mt-2 text-muted-foreground">{f.text}</p>
+            <div className="min-w-0">
+              <h3 className="text-xl text-navy md:mt-5">{f.title}</h3>
+              <p className="mt-1 text-muted-foreground md:mt-2">{f.text}</p>
+            </div>
           </div>
         ))}
       </section>
