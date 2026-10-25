@@ -702,7 +702,7 @@ function Pricing() {
   return (
     <section
       id="pricing"
-      className="mx-auto max-w-6xl scroll-mt-24 px-6 py-24"
+      className="mx-auto max-w-6xl scroll-mt-24 px-6 py-12 md:py-24"
     >
       <h2 className="reveal text-center text-4xl text-navy">Simple pricing</h2>
       <div className="gold-divider mx-auto mt-4" />
@@ -711,15 +711,15 @@ function Pricing() {
         {plans.map((p, i) => (
           <div
             key={p.name}
-            className={`card-premium reveal hover-lift relative overflow-hidden p-8 ${
+            className={`card-premium reveal hover-lift relative p-8 ${
               p.featured ? "border-2 !border-gold md:scale-105 md:py-10" : ""
-            }`}
+            } ${p.mobileFirst ? "order-first md:order-none" : ""}`}
             style={{ transitionDelay: `${i * 90}ms` }}
           >
             {p.featured && (
-              <div className="btn-gold absolute right-[-42px] top-5 w-40 rotate-45 !rounded-none !py-1 text-xs">
+              <span className="btn-gold absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap !rounded-full !px-4 !py-1 text-xs">
                 {p.badge}
-              </div>
+              </span>
             )}
 
             {!p.featured && p.badge && (
@@ -744,26 +744,28 @@ function Pricing() {
               ))}
             </ul>
 
-            <div className="mt-8 flex flex-col gap-2">
+            <div className="mt-8">
               <Link
                 to="/login"
-                className={p.featured ? "btn-gold" : "btn-outline"}
+                className={`${p.featured ? "btn-gold" : "btn-outline"} w-full`}
               >
-                Start free trial
+                {p.cta}
               </Link>
-
-              <a
-                href={CONTACT.whatsapp}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-outline"
-              >
-                <MessageCircle className="h-4 w-4" />
-                Contact on WhatsApp
-              </a>
             </div>
           </div>
         ))}
+      </div>
+
+      <div className="mt-10 text-center">
+        <a
+          href={CONTACT.whatsapp}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-2 font-medium text-navy underline decoration-gold decoration-2 underline-offset-4 transition hover:text-gold"
+        >
+          <MessageCircle className="h-4 w-4" />
+          Questions? Chat on WhatsApp
+        </a>
       </div>
     </section>
   );
