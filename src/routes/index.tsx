@@ -1,6 +1,7 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import type { User } from "@supabase/supabase-js";
 import {
   QrCode,
   Languages,
@@ -27,6 +28,8 @@ import {
 } from "@/components/ui/accordion";
 import { generateReview, type Lang } from "@/lib/review";
 import { CONTACT } from "@/lib/contact";
+import { qrDataUrl } from "@/lib/qr";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -112,6 +115,8 @@ const plans = [
     per: "7 days",
     featured: false,
     badge: null,
+    cta: "Start free trial",
+    mobileFirst: false,
   },
   {
     name: "Basic",
@@ -119,13 +124,17 @@ const plans = [
     per: "/month",
     featured: true,
     badge: "Most popular",
+    cta: "Choose Basic",
+    mobileFirst: true,
   },
   {
     name: "Yearly",
     price: "₹2,499",
     per: "/year",
     featured: false,
-    badge: "1 months free",
+    badge: "1 month free",
+    cta: "Choose Yearly",
+    mobileFirst: false,
   },
 ];
 
@@ -139,7 +148,7 @@ const planIncludes = [
 const faqs = [
   [
     "Is it allowed by Google?",
-    "Yes. Google allows businesses to ask customers for reviews. Review Spark only helps customers start a draft — they edit it and post it themselves on Google. We never post for anyone, never offer rewards, and show the same flow for every star rating.",
+    "Yes. Google allows businesses to ask customers for reviews. With Review Spark, the customer always writes the review themselves: they pick a few words to get a starting draft, can edit every word, and post it on Google from their own account. We never post reviews for anyone, never offer rewards, and the flow is the same for every star rating.",
   ],
   [
     "Can customers edit the text?",
