@@ -369,9 +369,11 @@ function Landing() {
         ))}
       </section>
 
+      <Demo />
+
       <section
         id="how"
-        className="mx-auto max-w-5xl scroll-mt-24 px-6 py-24"
+        className="mx-auto max-w-5xl scroll-mt-24 px-6 py-12 md:py-24"
       >
         <h2 className="reveal text-center text-4xl text-navy">
           How it works
@@ -390,18 +392,14 @@ function Landing() {
                 {i + 1}
               </div>
 
-              <h3 className="mt-5 flex items-center justify-center gap-2 text-xl text-navy">
-                <s.icon className="h-5 w-5 text-gold" />
-                {s.title}
-              </h3>
+              <h3 className="mt-5 text-xl text-navy">{s.title}</h3>
 
-              <p className="mt-2 text-muted-foreground">{s.text}</p>
+              <p className="mt-2 text-ink/70">{s.text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <Demo />
       <Pricing />
 
       <section
