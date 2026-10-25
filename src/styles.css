@@ -256,6 +256,10 @@ html { scroll-behavior: smooth; }
   backdrop-filter: blur(14px) saturate(140%);
   border-bottom: 1px solid color-mix(in oklab, var(--gold) 18%, transparent);
 }
+@utility nav-solid {
+  background: var(--navy);
+  border-bottom: 1px solid color-mix(in oklab, var(--gold) 18%, transparent);
+}
 @utility hover-lift {
   transition: transform 300ms var(--ease), box-shadow 300ms var(--ease);
   &:hover { transform: translateY(-6px); box-shadow: var(--shadow-glow); }

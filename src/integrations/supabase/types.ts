@@ -21,6 +21,7 @@ export type Database = {
           google_review_url: string
           hidden_tag_ids: string[]
           id: string
+          instagram_url: string | null
           is_active: boolean
           logo_url: string | null
           mobile_number: string | null
@@ -36,6 +37,7 @@ export type Database = {
           google_review_url?: string
           hidden_tag_ids?: string[]
           id?: string
+          instagram_url?: string | null
           is_active?: boolean
           logo_url?: string | null
           mobile_number?: string | null
@@ -51,6 +53,7 @@ export type Database = {
           google_review_url?: string
           hidden_tag_ids?: string[]
           id?: string
+          instagram_url?: string | null
           is_active?: boolean
           logo_url?: string | null
           mobile_number?: string | null

@@ -31,6 +31,19 @@ export function moodFor(stars: number): Mood {
   return stars >= 4 ? "pos" : stars === 3 ? "mid" : "neg";
 }
 
+// Number of distinct sentence templates available per language and mood.
+// Templates are shared across moods, so this is the smallest bank section.
+export function TEMPLATE_COUNTS(lang: Lang, _mood: Mood): number {
+  const bank = BANKS[lang];
+  return Math.min(
+    bank.openings.length,
+    bank.keywordSentences.length,
+    bank.middleSentences.length,
+    bank.endings.length,
+    bank.noKeywordSentences.length,
+  );
+}
+
 type ReviewBank = {
   openings: string[];
   keywordSentences: string[];

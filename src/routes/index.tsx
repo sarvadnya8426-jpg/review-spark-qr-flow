@@ -1,6 +1,7 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import type { User } from "@supabase/supabase-js";
 import {
   QrCode,
   Languages,
@@ -27,6 +28,8 @@ import {
 } from "@/components/ui/accordion";
 import { generateReview, type Lang } from "@/lib/review";
 import { CONTACT } from "@/lib/contact";
+import { qrDataUrl } from "@/lib/qr";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -112,6 +115,8 @@ const plans = [
     per: "7 days",
     featured: false,
     badge: null,
+    cta: "Start free trial",
+    mobileFirst: false,
   },
   {
     name: "Basic",
@@ -119,13 +124,17 @@ const plans = [
     per: "/month",
     featured: true,
     badge: "Most popular",
+    cta: "Choose Basic",
+    mobileFirst: true,
   },
   {
     name: "Yearly",
     price: "₹2,499",
     per: "/year",
     featured: false,
-    badge: "1 months free",
+    badge: "1 month free",
+    cta: "Choose Yearly",
+    mobileFirst: false,
   },
 ];
 
@@ -139,7 +148,7 @@ const planIncludes = [
 const faqs = [
   [
     "Is it allowed by Google?",
-    "Yes. Google allows businesses to ask customers for reviews. Review Spark only helps customers start a draft — they edit it and post it themselves on Google. We never post for anyone, never offer rewards, and show the same flow for every star rating.",
+    "Yes. Google allows businesses to ask customers for reviews. With Review Spark, the customer always writes the review themselves: they pick a few words to get a starting draft, can edit every word, and post it on Google from their own account. We never post reviews for anyone, never offer rewards, and the flow is the same for every star rating.",
   ],
   [
     "Can customers edit the text?",
@@ -189,6 +198,35 @@ function Landing() {
 
   const [open, setOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const [pastHero, setPastHero] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
+    });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setPastHero(!entry.isIntersecting);
+      },
+      { threshold: 0 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -205,8 +243,8 @@ function Landing() {
   }, []);
 
   return (
-    <div className="min-h-screen pb-20 md:pb-0">
-      <header className="glass-header sticky top-0 z-40">
+    <div className="min-h-screen pb-24 md:pb-0">
+      <header className="nav-solid sticky top-0 z-40">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Logo light />
 
@@ -223,9 +261,11 @@ function Landing() {
 
             <AuthButton />
 
-            <Link to="/login" className="btn-gold !px-5 !py-2">
-              Get started
-            </Link>
+            {!user && (
+              <Link to="/login" className="btn-gold !px-5 !py-2">
+                Get started
+              </Link>
+            )}
           </nav>
 
           <button
@@ -261,68 +301,79 @@ function Landing() {
         )}
       </header>
 
-      <section className="bg-navy-hero relative -mt-[73px] overflow-hidden pt-[73px]">
+      <section
+        ref={heroRef}
+        className="bg-navy-hero relative -mt-[73px] overflow-hidden pt-[73px]"
+      >
         <div className="hero-glow" aria-hidden />
-        <div className="relative mx-auto max-w-4xl px-6 pb-28 pt-20 text-center">
-          <p className="animate-fade-up text-sm uppercase tracking-[0.25em] text-gold-light">
-            For local shops
-          </p>
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pb-16 pt-12 md:pb-28 md:pt-20 lg:grid-cols-2">
+          <div className="text-center lg:text-left">
+            <p className="animate-fade-up text-sm uppercase tracking-[0.25em] text-gold-light">
+              For local shops
+            </p>
 
-          <h1
-            className="animate-fade-up mt-5 text-5xl leading-tight md:text-7xl"
-            style={{ animationDelay: "80ms" }}
-          >
-            Turn happy customers into{" "}
-            <span className="text-gold-gradient italic">Google</span> reviews
-          </h1>
-
-          <p
-            className="animate-fade-up mx-auto mt-6 max-w-xl text-lg text-ivory/75"
-            style={{ animationDelay: "160ms" }}
-          >
-            Branded QR codes with pre-written, editable review suggestions that
-            make Google reviews easier to write and share. Track every scan,
-            copy, and review-page visit from one beautiful dashboard.
-          </p>
-
-          <div
-            className="animate-fade-up mt-10 flex flex-wrap justify-center gap-3"
-            style={{ animationDelay: "240ms" }}
-          >
-            <Link to="/login" className="btn-gold px-8 py-4 text-lg">
-              Get started
-            </Link>
-
-            <a
-              href="#demo"
-              className="inline-flex items-center rounded-full border border-gold/50 px-8 py-4 text-lg text-ivory transition hover:bg-ivory/10"
+            <h1
+              className="animate-fade-up mt-5 text-4xl leading-tight md:text-6xl lg:text-7xl"
+              style={{ animationDelay: "80ms" }}
             >
-              Try it live
-            </a>
+              Turn happy customers into{" "}
+              <span className="text-gold-gradient italic">Google</span> reviews
+            </h1>
+
+            <p
+              className="animate-fade-up mx-auto mt-6 max-w-xl text-base text-ivory/75 md:text-lg lg:mx-0"
+              style={{ animationDelay: "160ms" }}
+            >
+              Branded QR codes with editable review suggestions that make
+              Google reviews easy to write. Track every scan from one
+              dashboard.
+            </p>
+
+            <div
+              className="animate-fade-up mt-8 flex flex-wrap justify-center gap-3 md:mt-10 lg:justify-start"
+              style={{ animationDelay: "240ms" }}
+            >
+              <Link to="/login" className="btn-gold px-8 py-4 text-lg">
+                Get started
+              </Link>
+
+              <a
+                href="#demo"
+                className="inline-flex items-center rounded-full border border-gold/50 px-8 py-4 text-lg text-ivory transition hover:bg-ivory/10"
+              >
+                Try it live
+              </a>
+            </div>
           </div>
+
+          <HeroVisual />
         </div>
       </section>
 
-      <section className="mx-auto -mt-14 grid max-w-6xl gap-6 px-6 md:grid-cols-3">
+      <section className="mx-auto -mt-8 grid max-w-6xl gap-4 px-6 md:-mt-14 md:grid-cols-3 md:gap-6">
         {features.map((f, i) => (
           <div
             key={f.title}
-            className="card-premium reveal hover-lift relative p-8"
+            className="card-premium reveal hover-lift relative flex items-start gap-4 p-5 md:block md:p-8"
             style={{ transitionDelay: `${i * 90}ms` }}
           >
-            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-navy text-gold-light">
+            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-navy text-gold-light">
               <f.icon className="h-6 w-6" />
             </div>
 
-            <h3 className="mt-5 text-xl text-navy">{f.title}</h3>
-            <p className="mt-2 text-muted-foreground">{f.text}</p>
+            <div className="min-w-0">
+              <h3 className="text-xl text-navy md:mt-5">{f.title}</h3>
+              <p className="mt-1 text-muted-foreground md:mt-2">{f.text}</p>
+            </div>
           </div>
         ))}
       </section>
 
+      <Demo />
+
       <section
         id="how"
-        className="mx-auto max-w-5xl scroll-mt-24 px-6 py-24"
+        className="mx-auto max-w-5xl scroll-mt-24 px-6 py-12 md:py-24"
       >
         <h2 className="reveal text-center text-4xl text-navy">
           How it works
@@ -341,23 +392,19 @@ function Landing() {
                 {i + 1}
               </div>
 
-              <h3 className="mt-5 flex items-center justify-center gap-2 text-xl text-navy">
-                <s.icon className="h-5 w-5 text-gold" />
-                {s.title}
-              </h3>
+              <h3 className="mt-5 text-xl text-navy">{s.title}</h3>
 
-              <p className="mt-2 text-muted-foreground">{s.text}</p>
+              <p className="mt-2 text-ink/70">{s.text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <Demo />
       <Pricing />
 
       <section
         id="faq"
-        className="mx-auto max-w-3xl scroll-mt-24 px-6 py-24"
+        className="mx-auto max-w-3xl scroll-mt-24 px-6 py-12 md:py-24"
       >
         <h2 className="reveal text-center text-4xl text-navy">Questions</h2>
         <div className="gold-divider mx-auto mt-4" />
@@ -387,7 +434,7 @@ function Landing() {
 
       <section
         id="contact"
-        className="mx-auto max-w-4xl scroll-mt-24 px-6 pb-24"
+        className="mx-auto max-w-4xl scroll-mt-24 px-6 pb-12 md:pb-24"
       >
         <h2 className="reveal text-center text-4xl text-navy">Contact us</h2>
         <div className="gold-divider mx-auto mt-4" />
@@ -404,6 +451,10 @@ function Landing() {
             </div>
 
             <h3 className="mt-5 text-xl text-navy">WhatsApp</h3>
+
+            <p className="mt-1 font-semibold text-navy">
+              {CONTACT.whatsappDisplay}
+            </p>
 
             <p className="mt-2 text-muted-foreground">
               Chat with us for plans, setup help or questions.
@@ -428,7 +479,7 @@ function Landing() {
         </div>
       </section>
 
-      <section className="px-6 pb-24">
+      <section className="px-6 pb-12 md:pb-24">
         <div className="bg-navy-hero reveal relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] px-8 py-16 text-center">
           <div className="hero-glow" aria-hidden />
 
@@ -465,32 +516,83 @@ function Landing() {
         </div>
       </footer>
 
-      <div className="glass-header fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t px-4 py-3 md:hidden">
-        <Link to="/login" className="btn-gold flex-1 !py-3">
-          Get started
-        </Link>
-
-        <a
-          href={CONTACT.whatsapp}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[#25D366] bg-[#25D366] py-3 font-semibold text-white transition hover:border-[#1DA851] hover:bg-[#1DA851]"
+      {pastHero && (
+        <div
+          className="nav-solid fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t px-4 pt-3 md:hidden"
+          style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
         >
-          <MessageCircle className="h-4 w-4" />
-          WhatsApp us
-        </a>
-      </div>
+          <Link to="/login" className="btn-gold flex-1 !py-3">
+            Get started
+          </Link>
+
+          <a
+            href={CONTACT.whatsapp}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Chat on WhatsApp"
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#25D366] text-white transition hover:bg-[#1DA851]"
+          >
+            <MessageCircle className="h-5 w-5" />
+          </a>
+        </div>
+      )}
 
       {showBackToTop && (
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Back to top"
-          className="fixed bottom-24 right-5 z-50 grid h-12 w-12 place-items-center rounded-full bg-[#0B1B34]/70 text-white opacity-80 shadow-lg backdrop-blur-sm transition-all duration-300 hover:bg-[#C9A227]/90 hover:opacity-100 md:bottom-6"
+          className="fixed bottom-6 right-5 z-50 hidden h-12 w-12 place-items-center rounded-full bg-[#0B1B34]/70 text-white opacity-80 shadow-lg backdrop-blur-sm transition-all duration-300 hover:bg-[#C9A227]/90 hover:opacity-100 md:grid"
         >
           <ArrowUp className="h-5 w-5" />
         </button>
       )}
+    </div>
+  );
+}
+
+function HeroVisual() {
+  const [qr, setQr] = useState("");
+
+  useEffect(() => {
+    qrDataUrl(`${window.location.origin}/`, 320)
+      .then(setQr)
+      .catch(() => {});
+  }, []);
+
+  return (
+    <div
+      className="animate-fade-up relative mx-auto hidden w-full max-w-sm lg:block"
+      style={{ animationDelay: "200ms" }}
+    >
+      <div className="card-premium rotate-2 p-6 text-center">
+        <p className="font-serif text-2xl text-navy">Sharma General Store</p>
+        <div className="gold-divider mx-auto mt-3" />
+
+        <div className="mx-auto mt-4 flex w-fit gap-1 text-gold">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Star key={i} className="h-5 w-5 fill-current" />
+          ))}
+        </div>
+
+        {qr ? (
+          <img
+            src={qr}
+            alt="Sample review QR code"
+            className="mx-auto mt-5 h-44 w-44 rounded-xl border border-border"
+          />
+        ) : (
+          <div className="mx-auto mt-5 h-44 w-44 rounded-xl bg-muted" />
+        )}
+
+        <p className="mt-4 font-semibold text-navy">Scan to review us</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Turn Feedback Into Growth
+        </p>
+        <p className="mt-3 border-t border-border pt-3 text-xs font-medium text-navy/70">
+          Powered by Review Spark
+        </p>
+      </div>
     </div>
   );
 }
@@ -513,7 +615,7 @@ function Demo() {
     stars: 5,
     length: "short",
     seed,
-  });
+  }).replace(/\s*💯/g, "");
 
   const toggle = (i: number) =>
     setSel(
@@ -525,7 +627,7 @@ function Demo() {
     );
 
   return (
-    <section id="demo" className="scroll-mt-24 bg-muted/50 px-6 py-24">
+    <section id="demo" className="scroll-mt-24 bg-muted/50 px-6 py-12 md:py-24">
       <div className="mx-auto max-w-3xl">
         <h2 className="reveal text-center text-4xl text-navy">Try it live</h2>
         <div className="gold-divider mx-auto mt-4" />
@@ -542,7 +644,7 @@ function Demo() {
               ))}
             </div>
 
-            <div className="rounded-full bg-muted p-1 text-sm">
+            <div className="shrink-0 whitespace-nowrap rounded-full bg-muted p-1 text-sm">
               {(["en", "hi", "mr"] as const).map((l) => (
                 <button
                   key={l}
@@ -600,7 +702,7 @@ function Pricing() {
   return (
     <section
       id="pricing"
-      className="mx-auto max-w-6xl scroll-mt-24 px-6 py-24"
+      className="mx-auto max-w-6xl scroll-mt-24 px-6 py-12 md:py-24"
     >
       <h2 className="reveal text-center text-4xl text-navy">Simple pricing</h2>
       <div className="gold-divider mx-auto mt-4" />
@@ -609,15 +711,15 @@ function Pricing() {
         {plans.map((p, i) => (
           <div
             key={p.name}
-            className={`card-premium reveal hover-lift relative overflow-hidden p-8 ${
+            className={`card-premium reveal hover-lift relative p-8 ${
               p.featured ? "border-2 !border-gold md:scale-105 md:py-10" : ""
-            }`}
+            } ${p.mobileFirst ? "order-first md:order-none" : ""}`}
             style={{ transitionDelay: `${i * 90}ms` }}
           >
             {p.featured && (
-              <div className="btn-gold absolute right-[-42px] top-5 w-40 rotate-45 !rounded-none !py-1 text-xs">
+              <span className="btn-gold absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap !rounded-full !px-4 !py-1 text-xs">
                 {p.badge}
-              </div>
+              </span>
             )}
 
             {!p.featured && p.badge && (
@@ -642,26 +744,28 @@ function Pricing() {
               ))}
             </ul>
 
-            <div className="mt-8 flex flex-col gap-2">
+            <div className="mt-8">
               <Link
                 to="/login"
-                className={p.featured ? "btn-gold" : "btn-outline"}
+                className={`${p.featured ? "btn-gold" : "btn-outline"} w-full`}
               >
-                Start free trial
+                {p.cta}
               </Link>
-
-              <a
-                href={CONTACT.whatsapp}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-outline"
-              >
-                <MessageCircle className="h-4 w-4" />
-                Contact on WhatsApp
-              </a>
             </div>
           </div>
         ))}
+      </div>
+
+      <div className="mt-10 text-center">
+        <a
+          href={CONTACT.whatsapp}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-2 font-medium text-navy underline decoration-gold decoration-2 underline-offset-4 transition hover:text-gold"
+        >
+          <MessageCircle className="h-4 w-4" />
+          Questions? Chat on WhatsApp
+        </a>
       </div>
     </section>
   );
