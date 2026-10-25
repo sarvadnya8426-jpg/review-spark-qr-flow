@@ -516,32 +516,83 @@ function Landing() {
         </div>
       </footer>
 
-      <div className="glass-header fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t px-4 py-3 md:hidden">
-        <Link to="/login" className="btn-gold flex-1 !py-3">
-          Get started
-        </Link>
-
-        <a
-          href={CONTACT.whatsapp}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[#25D366] bg-[#25D366] py-3 font-semibold text-white transition hover:border-[#1DA851] hover:bg-[#1DA851]"
+      {pastHero && (
+        <div
+          className="nav-solid fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t px-4 pt-3 md:hidden"
+          style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
         >
-          <MessageCircle className="h-4 w-4" />
-          WhatsApp us
-        </a>
-      </div>
+          <Link to="/login" className="btn-gold flex-1 !py-3">
+            Get started
+          </Link>
+
+          <a
+            href={CONTACT.whatsapp}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Chat on WhatsApp"
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#25D366] text-white transition hover:bg-[#1DA851]"
+          >
+            <MessageCircle className="h-5 w-5" />
+          </a>
+        </div>
+      )}
 
       {showBackToTop && (
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Back to top"
-          className="fixed bottom-24 right-5 z-50 grid h-12 w-12 place-items-center rounded-full bg-[#0B1B34]/70 text-white opacity-80 shadow-lg backdrop-blur-sm transition-all duration-300 hover:bg-[#C9A227]/90 hover:opacity-100 md:bottom-6"
+          className="fixed bottom-6 right-5 z-50 hidden h-12 w-12 place-items-center rounded-full bg-[#0B1B34]/70 text-white opacity-80 shadow-lg backdrop-blur-sm transition-all duration-300 hover:bg-[#C9A227]/90 hover:opacity-100 md:grid"
         >
           <ArrowUp className="h-5 w-5" />
         </button>
       )}
+    </div>
+  );
+}
+
+function HeroVisual() {
+  const [qr, setQr] = useState("");
+
+  useEffect(() => {
+    qrDataUrl(`${window.location.origin}/`, 320)
+      .then(setQr)
+      .catch(() => {});
+  }, []);
+
+  return (
+    <div
+      className="animate-fade-up relative mx-auto hidden w-full max-w-sm lg:block"
+      style={{ animationDelay: "200ms" }}
+    >
+      <div className="card-premium rotate-2 p-6 text-center">
+        <p className="font-serif text-2xl text-navy">Sharma General Store</p>
+        <div className="gold-divider mx-auto mt-3" />
+
+        <div className="mx-auto mt-4 flex w-fit gap-1 text-gold">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Star key={i} className="h-5 w-5 fill-current" />
+          ))}
+        </div>
+
+        {qr ? (
+          <img
+            src={qr}
+            alt="Sample review QR code"
+            className="mx-auto mt-5 h-44 w-44 rounded-xl border border-border"
+          />
+        ) : (
+          <div className="mx-auto mt-5 h-44 w-44 rounded-xl bg-muted" />
+        )}
+
+        <p className="mt-4 font-semibold text-navy">Scan to review us</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Turn Feedback Into Growth
+        </p>
+        <p className="mt-3 border-t border-border pt-3 text-xs font-medium text-navy/70">
+          Powered by Review Spark
+        </p>
+      </div>
     </div>
   );
 }
