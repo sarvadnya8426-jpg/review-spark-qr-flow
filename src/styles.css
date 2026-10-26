@@ -82,6 +82,14 @@
   --shadow-card: 0 10px 40px rgba(11, 27, 52, 0.08);
   --shadow-glow: 0 8px 30px -6px color-mix(in oklab, var(--gold) 65%, transparent);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Isolated homepage introduction palette. */
+  --splash-white: #ffffff;
+  --splash-tint: #eaf3ff;
+  --splash-blue: #087efa;
+  --splash-cyan: #08a4f7;
+  --splash-deep-blue: #0048cd;
+  --splash-green: #1bd79e;
+  --splash-teal: #009aba;
 }
 
 @layer base {
