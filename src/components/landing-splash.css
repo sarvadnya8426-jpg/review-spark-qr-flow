@@ -1,0 +1,65 @@
+.landing-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, var(--splash-tint), var(--splash-white) 65%);
+  animation: splash-exit 400ms ease-in 1800ms forwards;
+}
+.landing-splash .splash-skip {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+.landing-splash .splash-skip:hover { background: transparent; }
+.landing-splash .splash-skip:focus-visible { outline: 2px solid var(--splash-blue); outline-offset: -6px; }
+.landing-splash .splash-glow {
+  position: absolute;
+  width: 220px;
+  height: 160px;
+  top: calc(50% - 130px);
+  background: linear-gradient(120deg, var(--splash-blue), var(--splash-green));
+  opacity: 0.12;
+  filter: blur(48px);
+  pointer-events: none;
+}
+.landing-splash .splash-logo { width: min(360px, 80%); height: auto; position: relative; overflow: visible; }
+.landing-splash .splash-corners {
+  fill: none; stroke: var(--navy); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round;
+  transform-origin: 180px 105px;
+  animation: splash-corners 500ms ease-out both;
+}
+.landing-splash .splash-corners path { stroke-dasharray: 100; animation: splash-draw 500ms ease-out both; }
+.landing-splash .splash-bubble { transform-origin: 175px 112px; animation: splash-pop 600ms cubic-bezier(0.22, 1.3, 0.36, 1) 300ms both; }
+.landing-splash .splash-star { fill: var(--splash-white); transform-origin: 173px 102px; animation: splash-pop 230ms ease-out 600ms both; }
+.landing-splash .splash-shine { fill: var(--splash-white); animation: splash-shine 300ms ease-out 650ms both; }
+.landing-splash .splash-arrow { animation: splash-arrow 500ms ease-out 700ms both; }
+.landing-splash .splash-arrow-trace { fill: none; stroke: var(--splash-white); stroke-width: 40; stroke-dasharray: 260; animation: splash-draw 500ms ease-out 700ms both; }
+.landing-splash .splash-wordmark { font-family: "Poppins", var(--font-sans); font-size: 44px; font-weight: 700; letter-spacing: 0; animation: splash-wordmark 500ms ease-out 1000ms both; }
+.landing-splash .splash-review { fill: var(--navy); }
+.landing-splash .splash-spark { fill: var(--splash-blue); }
+.landing-splash .splash-line { margin-top: 24px; width: min(180px, 45%); height: 2px; overflow: hidden; }
+.landing-splash .splash-line::after { content: ""; display: block; width: 100%; height: 100%; background: linear-gradient(90deg, var(--splash-blue), var(--splash-green)); transform-origin: left; animation: splash-fill 600ms ease-in-out 1200ms both; }
+.landing-splash .splash-fallback { width: min(360px, 80%); height: auto; }
+.landing-splash[data-reduced="true"] { animation: splash-exit 300ms ease-out forwards; }
+.landing-splash[data-reduced="true"] .splash-logo *, .landing-splash[data-reduced="true"] .splash-line::after { animation: none; }
+.landing-splash[data-reduced="true"] .splash-shine { opacity: 0; }
+.landing-splash[data-reduced="true"] .splash-line { visibility: hidden; }
+@keyframes splash-corners { from { opacity: 0; transform: scale(0.35); } to { opacity: 1; transform: scale(1); } }
+@keyframes splash-draw { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+@keyframes splash-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes splash-shine { 0% { opacity: 0; transform: translateX(-60px); } 30% { opacity: 0.7; } 100% { opacity: 0; transform: translateX(60px); } }
+@keyframes splash-arrow { from { opacity: 0; transform: translate(-10px, 16px); } to { opacity: 1; transform: translate(0, 0); } }
+@keyframes splash-wordmark { from { transform: translateY(62px); } to { transform: translateY(0); } }
+@keyframes splash-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes splash-exit { to { opacity: 0; transform: translateY(-12px); } }
