@@ -15,3 +15,4 @@
 - Contact links and plan helpers live in src/lib/contact.ts; plan columns are protected by a DB trigger so only admins can change them. Why: one place to edit contacts, owners can't self-upgrade.
 
 - Private owner/admin panel presentation is scoped under `.dashboard-theme`, including portalled dialogs, in the dashboard stylesheet; AppHeader is private-panel navigation. Why: dashboard changes must not restyle public pages.
+- Mount LandingSplash only in the index route, with scoped animation styles and browser-session checks inside an effect. Why: customer pages remain unaffected and server rendering never reads browser storage.
