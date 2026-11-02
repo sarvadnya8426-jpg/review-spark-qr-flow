@@ -3,3 +3,4 @@
 - [x] Verify signed-in saving/reloading, optional empty link, direct-write validation, existing QR controls, 12 tests and automatic build.
 - [ ] Verify new-business creation through the UI: blocked because the signed-in account already owns its permitted business; requires an account without a business.
 - [x] Add and verify the isolated homepage splash: timing, session reuse, skipping, reduced motion, and customer-page exclusion (six focused tests passed; desktop/mobile checked).
+- [ ] Replace the effect-mounted splash with first-frame inline HTML, using the supplied exact SVG; verify 375px throttled loading, session reuse, skip, reduced motion and customer exclusion.
