@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  ScriptOnce,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
@@ -15,6 +16,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/brand";
+import splashFont from "@/assets/poppins-bold.ttf.asset.json";
+import { splashMarkup, splashCss, splashBootstrap, splashLogic } from "@/lib/landing-splash";
 
 function NotFoundComponent() {
   return (
@@ -80,11 +83,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <ScriptOnce>{splashBootstrap}</ScriptOnce>
+        <link rel="preload" href={splashFont.url} as="font" type="font/ttf" crossOrigin="anonymous" />
+        <style dangerouslySetInnerHTML={{ __html: `@font-face { font-family: 'Review Spark Splash Poppins'; font-weight: 700; font-style: normal; font-display: block; src: url('${splashFont.url}') format('truetype'); }${splashCss}` }} />
         <HeadContent />
       </head>
       <body>
+        <div id="splash" role="button" tabIndex={0} aria-label="Skip Review Spark introduction" dangerouslySetInnerHTML={{ __html: splashMarkup }} />
+        <ScriptOnce>{splashLogic}</ScriptOnce>
         {children}
         <Scripts />
       </body>
