@@ -1,47 +1,59 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LandingSplash } from "@/components/landing-splash";
+import { splashBootstrap, splashLogic } from "@/lib/landing-splash";
 
-describe("Homepage splash behavior", () => {
-  beforeEach(() => { sessionStorage.clear(); vi.useFakeTimers(); });
-  afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
+function start() {
+  document.body.innerHTML = '<div id="splash"></div>';
+  window.eval(splashBootstrap);
+  window.eval(splashLogic);
+}
+const visible = () => !document.documentElement.classList.contains("no-splash");
 
-  it("finishes after 2.2 seconds", () => {
-    render(<LandingSplash />);
-    act(() => { vi.advanceTimersByTime(2199); });
-    expect(screen.queryByRole("button")).not.toBeNull();
-    act(() => { vi.advanceTimersByTime(1); });
-    expect(screen.queryByRole("button")).toBeNull();
+describe("Initial HTML splash behavior", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    document.documentElement.className = "";
+    window.history.replaceState({}, "", "/");
+    vi.useFakeTimers();
   });
+  afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); document.body.innerHTML = ""; });
 
-  it("shows only once per browser session", () => {
-    const first = render(<LandingSplash />);
-    expect(screen.queryByRole("button")).not.toBeNull();
-    first.unmount();
-    render(<LandingSplash />);
-    expect(screen.queryByRole("button")).toBeNull();
+  it("starts without React and exits at 2.2 seconds", () => {
+    start();
+    expect(visible()).toBe(true);
+    vi.advanceTimersByTime(1800);
+    expect(document.documentElement.classList.contains("rs-splash-leave")).toBe(true);
+    vi.advanceTimersByTime(399);
+    expect(visible()).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(visible()).toBe(false);
+    expect(document.documentElement.classList.contains("splash-on")).toBe(false);
+    expect(sessionStorage.getItem("rs_splash")).toBe("1");
   });
-
-  it("allows click or tap to skip immediately", () => {
-    render(<LandingSplash />);
-    fireEvent.click(screen.getByRole("button"));
-    expect(screen.queryByRole("button")).toBeNull();
+  it("shows only once per session", () => {
+    start(); vi.advanceTimersByTime(2200); start();
+    expect(visible()).toBe(false);
   });
-
+  it("skips with the same 0.4-second exit", () => {
+    start(); document.getElementById("splash")?.click();
+    vi.advanceTimersByTime(399); expect(visible()).toBe(true);
+    vi.advanceTimersByTime(1); expect(visible()).toBe(false);
+  });
   it("finishes in 0.3 seconds with reduced motion", () => {
     vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
-    render(<LandingSplash />);
-    act(() => { vi.advanceTimersByTime(299); });
-    expect(screen.queryByRole("button")).not.toBeNull();
-    act(() => { vi.advanceTimersByTime(1); });
-    expect(screen.queryByRole("button")).toBeNull();
+    start(); vi.advanceTimersByTime(299); expect(visible()).toBe(true);
+    vi.advanceTimersByTime(1); expect(visible()).toBe(false);
   });
-
-  it("still finishes when session storage is unavailable", () => {
+  it("never displays on the customer review page", () => {
+    window.history.replaceState({}, "", "/r/test-shop"); start();
+    expect(visible()).toBe(false);
+  });
+  it("still exits if storage is unavailable", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("Unavailable"); });
-    render(<LandingSplash />);
-    expect(screen.queryByRole("button")).not.toBeNull();
-    act(() => { vi.advanceTimersByTime(2200); });
-    expect(screen.queryByRole("button")).toBeNull();
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Unavailable"); });
+    start(); expect(visible()).toBe(true); vi.advanceTimersByTime(2200); expect(visible()).toBe(false);
+  });
+  it("excludes other routes even when storage is unavailable", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("Unavailable"); });
+    window.history.replaceState({}, "", "/login"); start(); expect(visible()).toBe(false);
   });
 });

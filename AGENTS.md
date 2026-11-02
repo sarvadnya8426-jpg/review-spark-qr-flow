@@ -15,4 +15,4 @@
 - Contact links and plan helpers live in src/lib/contact.ts; plan columns are protected by a DB trigger so only admins can change them. Why: one place to edit contacts, owners can't self-upgrade.
 
 - Private owner/admin panel presentation is scoped under `.dashboard-theme`, including portalled dialogs, in the dashboard stylesheet; AppHeader is private-panel navigation. Why: dashboard changes must not restyle public pages.
-- Mount LandingSplash only in the index route, with scoped animation styles and browser-session checks inside an effect. Why: customer pages remain unaffected and server rendering never reads browser storage.
+- Keep the splash as initial root-shell HTML with inline scoped CSS and ScriptOnce scripts; its bundled definitions live in src/lib/landing-splash.ts, and scripts modify only HTML classes with hydration suppression. Why: it paints before React loads, preserves exact supplied SVG shapes, and remains hidden outside the homepage without hydration mismatches.

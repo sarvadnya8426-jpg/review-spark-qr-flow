@@ -19,7 +19,6 @@ import {
   ArrowUp,
 } from "lucide-react";
 import { Logo } from "@/components/brand";
-import { LandingSplash } from "@/components/landing-splash";
 import AuthButton from "@/components/AuthButton";
 import {
   Accordion,
@@ -53,7 +52,6 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" }],
   }),
   component: Landing,
 });
@@ -246,7 +244,6 @@ function Landing() {
 
   return (
     <div className="min-h-screen pb-24 md:pb-0">
-      <LandingSplash />
       <header className="nav-solid sticky top-0 z-40">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Logo light />
