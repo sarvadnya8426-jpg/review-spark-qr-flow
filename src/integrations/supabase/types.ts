@@ -29,6 +29,7 @@ export type Database = {
           owner_id: string
           plan: string
           plan_expires_at: string
+          review_mode: string
           slug: string
         }
         ComputedFields: never
@@ -46,6 +47,7 @@ export type Database = {
           owner_id: string
           plan?: string
           plan_expires_at?: string
+          review_mode?: string
           slug: string
         }
         Update: {
@@ -62,6 +64,7 @@ export type Database = {
           owner_id?: string
           plan?: string
           plan_expires_at?: string
+          review_mode?: string
           slug?: string
         }
         Relationships: []
@@ -92,6 +95,39 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "events_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prewritten_reviews: {
+        Row: {
+          body: string
+          business_id: string
+          created_at: string
+          id: string
+          language: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          business_id: string
+          created_at?: string
+          id?: string
+          language: string
+        }
+        Update: {
+          body?: string
+          business_id?: string
+          created_at?: string
+          id?: string
+          language?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prewritten_reviews_business_id_fkey"
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"

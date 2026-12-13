@@ -29,6 +29,13 @@
       "when": 1792642519377,
       "tag": "0003_preserve_legacy_contact_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797154388877,
+      "tag": "0004_add_business_review_modes",
+      "breakpoints": true
     }
   ]
 }
