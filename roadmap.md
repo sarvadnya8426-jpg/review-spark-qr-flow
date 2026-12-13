@@ -4,3 +4,4 @@
 - [ ] Verify new-business creation through the UI: blocked because the signed-in account already owns its permitted business; requires an account without a business.
 - [x] Add and verify the isolated homepage splash: timing, session reuse, skipping, reduced motion, and customer-page exclusion (six focused tests passed; desktop/mobile checked).
 - [x] Replace the effect-mounted splash with first-frame inline HTML and the exact SVG; verified 375px slow loading, desktop proportions, session reuse, skip, reduced motion, customer exclusion, no-JavaScript failsafe, seven tests and automatic build.
+- [ ] Add business review modes, admin-managed pre-written reviews, and the matching customer review flow; verify mode switching and admin-only writes.
