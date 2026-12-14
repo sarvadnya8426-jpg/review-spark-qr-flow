@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      prewritten_reviews: {
+        Row: {
+          business_id: string
+          body: string
+          created_at: string
+          id: string
+          language: string
+        }
+        Insert: {
+          business_id: string
+          body: string
+          created_at?: string
+          id?: string
+          language: string
+        }
+        Update: {
+          business_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          language?: string
+        }
+        Relationships: []
+      }
+      business_permissions: {
+        Row: {
+          business_id: string
+          can_edit_reviews: boolean
+          can_edit_words: boolean
+        }
+        Insert: {
+          business_id: string
+          can_edit_reviews?: boolean
+          can_edit_words?: boolean
+        }
+        Update: {
+          business_id?: string
+          can_edit_reviews?: boolean
+          can_edit_words?: boolean
+        }
+        Relationships: []
+      }
       businesses: {
         Row: {
           created_at: string
@@ -29,6 +71,7 @@ export type Database = {
           owner_id: string
           plan: string
           plan_expires_at: string
+          review_mode: string
           slug: string
         }
         Insert: {
@@ -45,6 +88,7 @@ export type Database = {
           owner_id: string
           plan?: string
           plan_expires_at?: string
+          review_mode?: string
           slug: string
         }
         Update: {
@@ -61,6 +105,7 @@ export type Database = {
           owner_id?: string
           plan?: string
           plan_expires_at?: string
+          review_mode?: string
           slug?: string
         }
         Relationships: []

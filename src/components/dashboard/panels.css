@@ -97,4 +97,4 @@
   .dashboard-theme .panel-table-tools { padding: 16px; }
   .dashboard-theme .panel-profile-menu { width: min(288px, calc(100vw - 32px)); }
 }
-.dashboard-theme.panel-dialog { border-radius: 8px; background: var(--card); }
+.dashboard-theme.panel-dialog { border-radius: 8px; background: var(--card); min-height: 0; align-content: start; max-height: 90vh; overflow-y: auto; }

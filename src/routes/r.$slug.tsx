@@ -10,10 +10,14 @@ import {
   ExternalLink,
   StoreIcon,
   Instagram,
+  MessageCircle,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { Skeleton } from "@/components/brand";
+import { PrewrittenPicker } from "@/components/reviews/prewritten-picker";
+import { toReviewMode, type ReviewMode } from "@/lib/prewritten";
+import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { generateReview, type Lang, type Length } from "@/lib/review";
 
 export const Route = createFileRoute("/r/$slug")({
@@ -40,7 +44,7 @@ export const Route = createFileRoute("/r/$slug")({
 
 type Biz = Pick<
   Tables<"businesses">,
-  "id" | "name" | "google_review_url" | "hidden_tag_ids" | "logo_url" | "instagram_url"
+  "id" | "name" | "google_review_url" | "hidden_tag_ids" | "logo_url" | "instagram_url" | "mobile_number"
 >;
 
 type Tag = Tables<"tags">;
@@ -163,6 +167,9 @@ function ReviewPage() {
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1_000_000));
   const [draft, setDraft] = useState("");
 
+  const [mode, setMode] = useState<ReviewMode>("keywords");
+  const [ready, setReady] = useState<Tables<"prewritten_reviews">[]>([]);
+
   const taRef = useRef<HTMLTextAreaElement>(null);
   const logged = useRef(false);
 
@@ -206,7 +213,7 @@ function ReviewPage() {
         const { data: business, error: businessError } = await supabase
           .from("businesses")
           .select(
-            "id,name,google_review_url,hidden_tag_ids,logo_url,instagram_url",
+            "id,name,google_review_url,hidden_tag_ids,logo_url,instagram_url,mobile_number",
           )
           .eq("slug", slug)
           .eq("is_active", true)
@@ -232,6 +239,29 @@ function ReviewPage() {
         if (tagsError) {
           console.error("Failed to load review keywords:", tagsError);
         }
+
+        // Queried separately so the page still works before the migration runs.
+        const { data: modeRow } = await supabase
+          .from("businesses")
+          .select("review_mode")
+          .eq("id", business.id)
+          .maybeSingle();
+        const nextMode = toReviewMode(modeRow?.review_mode);
+        let nextReady: Tables<"prewritten_reviews">[] = [];
+
+        if (nextMode === "prewritten") {
+          const { data, error } = await supabase
+            .from("prewritten_reviews")
+            .select("*")
+            .eq("business_id", business.id);
+          if (error) console.error("Failed to load reviews:", error);
+          nextReady = data ?? [];
+        }
+
+        if (cancelled) return;
+
+        setMode(nextMode);
+        setReady(nextReady);
 
         const hiddenIds = business.hidden_tag_ids ?? [];
 
@@ -407,9 +437,22 @@ function ReviewPage() {
   }
 
   const instagramHref = getInstagramUrl(biz.instagram_url);
+  const whatsappHref = getWhatsAppUrl(biz.mobile_number);
 
   return (
     <Shell lang={lang}>
+      {whatsappHref && (
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Message ${biz.name} on WhatsApp`}
+          title={`Message ${biz.name} on WhatsApp`}
+          className={`fixed right-5 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-emerald-300 ${instagramHref ? "bottom-20" : "bottom-5"}`}
+        >
+          <MessageCircle className="h-6 w-6" />
+        </a>
+      )}
       {instagramHref && (
         <a
           href={instagramHref}
@@ -495,6 +538,20 @@ function ReviewPage() {
         ))}
       </div>
 
+      {mode === "prewritten" ? (
+        <PrewrittenPicker
+          key={lang}
+          lang={lang}
+          stars={stars}
+          reviews={ready.filter((review) => review.language === lang)}
+          onUse={() => {
+            log("copy");
+            log("google_click");
+            window.open(biz.google_review_url, "_blank", "noopener,noreferrer");
+          }}
+        />
+      ) : (
+        <>
       {/* Review keyword selection */}
       <p className="mt-8 text-center font-medium">{t.pick}</p>
 
@@ -617,6 +674,8 @@ function ReviewPage() {
       <p className="mt-3 text-center text-sm text-muted-foreground">
         {t.hint}
       </p>
+        </>
+      )}
 
       <p className="mt-4 text-center text-xs text-muted-foreground">
         Powered by{" "}

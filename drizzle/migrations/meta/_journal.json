@@ -29,6 +29,20 @@
       "when": 1792642519377,
       "tag": "0003_preserve_legacy_contact_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797206400000,
+      "tag": "0004_prewritten_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797249600000,
+      "tag": "0005_owner_permissions",
+      "breakpoints": true
     }
   ]
 }

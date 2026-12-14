@@ -50,6 +50,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ReviewEditor } from "@/components/reviews/review-editor";
 import { isValidGoogleUrl, SLUG_RE } from "@/lib/review";
 import { PLAN_LABEL, type Plan } from "@/lib/contact";
 
@@ -199,6 +200,7 @@ function Admin() {
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState<PlanStatus>("All");
   const [edit, setEdit] = useState<Row | null>(null);
+  const [reviewsFor, setReviewsFor] = useState<Row | null>(null);
   const [del, setDel] = useState<Row | null>(null);
 
   const load = useCallback(async () => {
@@ -1023,6 +1025,15 @@ function Admin() {
                         <Button
                           variant="outline"
                           className="h-9 rounded-xl border-slate-200"
+                          onClick={() => setReviewsFor(r)}
+                        >
+                          <MessageCircle className="mr-2 h-4 w-4" />
+                          Review mode
+                        </Button>
+
+                        <Button
+                          variant="outline"
+                          className="h-9 rounded-xl border-slate-200"
                           onClick={() => setEdit(r)}
                         >
                           <Pencil className="mr-2 h-4 w-4" />
@@ -1058,6 +1069,19 @@ function Admin() {
           }}
         />
       )}
+
+      <Dialog open={!!reviewsFor} onOpenChange={(open) => !open && setReviewsFor(null)}>
+        <DialogContent className="dashboard-theme panel-dialog">
+          <DialogHeader>
+            <DialogTitle className="font-serif text-navy">
+              Review mode: {reviewsFor?.name}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="max-h-[75vh] overflow-y-auto pr-1">
+            {reviewsFor && <ReviewEditor businessId={reviewsFor.id} />}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Delete confirmation */}
       <AlertDialog open={!!del} onOpenChange={(open) => !open && setDel(null)}>
