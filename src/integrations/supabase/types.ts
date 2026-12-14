@@ -74,6 +74,7 @@ export type Database = {
           review_mode: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           google_maps_url?: string | null
@@ -118,6 +119,7 @@ export type Database = {
           language: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           business_id: string
           created_at?: string
@@ -142,6 +144,39 @@ export type Database = {
           },
         ]
       }
+      prewritten_reviews: {
+        Row: {
+          body: string
+          business_id: string
+          created_at: string
+          id: string
+          language: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          business_id: string
+          created_at?: string
+          id?: string
+          language: string
+        }
+        Update: {
+          body?: string
+          business_id?: string
+          created_at?: string
+          id?: string
+          language?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prewritten_reviews_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tags: {
         Row: {
           business_id: string | null
@@ -151,6 +186,7 @@ export type Database = {
           label_mr: string | null
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           business_id?: string | null
           id?: string
@@ -183,6 +219,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -201,7 +238,7 @@ export type Database = {
     }
     Functions: {
       admin_businesses: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           clicks: number
           copies: number
@@ -217,7 +254,7 @@ export type Database = {
         }[]
       }
       admin_businesses_v2: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           clicks: number
           copies: number
