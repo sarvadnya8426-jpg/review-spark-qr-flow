@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/app-header";
 import { Skeleton, HonestFooter } from "@/components/brand";
 import { WordsPanel } from "@/components/reviews/words-panel";
+import { normalizeWhatsAppNumber } from "@/lib/whatsapp";
 import { usePermissions } from "@/components/reviews/permissions";
 import { OwnerModeCard } from "@/components/reviews/owner-mode-card";
 import type { ReviewMode } from "@/lib/prewritten";
@@ -763,11 +764,12 @@ function ShopForm({
   const [slugTouched, setSlugTouched] = useState(!!biz);
   const [url, setUrl] = useState(biz?.google_review_url ?? "");
   const [mobile, setMobile] = useState(biz?.mobile_number ?? (biz ? "" : "+91 "));
+  const [whatsapp, setWhatsapp] = useState(biz?.whatsapp_number ?? "");
   const [mapsUrl, setMapsUrl] = useState(biz?.google_maps_url ?? "");
   const [instagramUrl, setInstagramUrl] = useState(biz?.instagram_url ?? "");
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<
-    Partial<Record<"name" | "slug" | "url" | "mobile" | "mapsUrl" | "instagramUrl", string>>
+    Partial<Record<"name" | "slug" | "url" | "mobile" | "whatsapp" | "mapsUrl" | "instagramUrl", string>>
   >({});
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoBusy, setLogoBusy] = useState(false);
@@ -778,10 +780,11 @@ function ShopForm({
     setSlugTouched(!!biz);
     setUrl(biz?.google_review_url ?? "");
     setMobile(biz?.mobile_number ?? (biz ? "" : "+91 "));
+    setWhatsapp(biz?.whatsapp_number ?? "");
     setMapsUrl(biz?.google_maps_url ?? "");
     setInstagramUrl(biz?.instagram_url ?? "");
     setLogoFile(null);
-  }, [biz?.id, biz?.name, biz?.slug, biz?.google_review_url, biz?.mobile_number, biz?.google_maps_url, biz?.instagram_url]);
+  }, [biz?.id, biz?.name, biz?.slug, biz?.google_review_url, biz?.mobile_number, biz?.whatsapp_number, biz?.google_maps_url, biz?.instagram_url]);
 
   // Extract a Storage object path only from this bucket's public URL.
   function getLogoStoragePath(logoUrl: string | null | undefined) {
@@ -985,7 +988,7 @@ function ShopForm({
     event.preventDefault();
 
     const validationErrors: Partial<
-      Record<"name" | "slug" | "url" | "mobile" | "mapsUrl" | "instagramUrl", string>
+      Record<"name" | "slug" | "url" | "mobile" | "whatsapp" | "mapsUrl" | "instagramUrl", string>
     > = {};
 
     if (!name.trim()) {
@@ -1006,6 +1009,9 @@ function ShopForm({
     const mapsResult = googleMapsUrlSchema.safeParse(mapsUrl);
     if ((!biz || mobile.trim() || hasBusinessMobile(biz.mobile_number)) && !mobileResult.success) {
       validationErrors.mobile = mobileResult.error.issues[0]?.message ?? "Enter a valid business mobile number.";
+    }
+    if (whatsapp.trim() && !normalizeWhatsAppNumber(whatsapp)) {
+      validationErrors.whatsapp = "Enter a valid WhatsApp number with country code, like +91 98765 43210.";
     }
     if (!mapsResult.success) {
       validationErrors.mapsUrl = mapsResult.error.issues[0]?.message ?? "Enter a valid Google Maps link.";
@@ -1040,6 +1046,7 @@ function ShopForm({
         slug,
         google_review_url: url.trim(),
         ...(mobileResult.success ? { mobile_number: mobileResult.data } : {}),
+        whatsapp_number: normalizeWhatsAppNumber(whatsapp),
         google_maps_url: mapsResult.success ? mapsResult.data || null : null,
         instagram_url: instagramUrl.trim() || null,
       };
@@ -1080,8 +1087,12 @@ function ShopForm({
           <input id="business-mobile" type="tel" autoComplete="tel" className="input-ivory" value={mobile}
             onChange={(event) => setMobile(event.target.value)} maxLength={32}
             required={!biz || hasBusinessMobile(biz.mobile_number)} placeholder="+91 98765 43210" />
-            <p className="mt-1 text-xs text-muted-foreground">
-            Customers can open your WhatsApp chat using this number from your review page.
+        </Field>
+        <Field label="WhatsApp Number (optional)" error={errors.whatsapp}>
+          <input id="whatsapp-number" type="tel" autoComplete="off" className="input-ivory" value={whatsapp}
+            onChange={(event) => setWhatsapp(event.target.value)} maxLength={32} placeholder="+91 98765 43210" />
+          <p className="mt-1 text-xs text-muted-foreground">
+            Shown as the WhatsApp button on your review page. Leave empty to hide it.
           </p>
         </Field>
         <Field label="Google Maps / Google Business Profile Link (optional)" error={errors.mapsUrl}>

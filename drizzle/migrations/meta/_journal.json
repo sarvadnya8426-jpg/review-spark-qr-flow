@@ -1,4 +1,3 @@
-
 {
   "version": "7",
   "dialect": "postgresql",
@@ -34,22 +33,22 @@
     {
       "idx": 4,
       "version": "7",
-      "when": 1797154388877,
-      "tag": "0004_add_business_review_modes",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
       "when": 1797206400000,
       "tag": "0004_prewritten_reviews",
       "breakpoints": true
     },
     {
-      "idx": 6,
+      "idx": 5,
       "version": "7",
       "when": 1797249600000,
       "tag": "0005_owner_permissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797336000000,
+      "tag": "0006_whatsapp_number",
       "breakpoints": true
     }
   ]

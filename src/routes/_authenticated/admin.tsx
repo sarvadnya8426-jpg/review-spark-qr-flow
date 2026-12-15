@@ -50,6 +50,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { normalizeWhatsAppNumber } from "@/lib/whatsapp";
 import { ReviewEditor } from "@/components/reviews/review-editor";
 import { isValidGoogleUrl, SLUG_RE } from "@/lib/review";
 import { PLAN_LABEL, type Plan } from "@/lib/contact";
@@ -1126,6 +1127,17 @@ function EditDialog({
   const [url, setUrl] = useState(row.google_review_url);
   const [mobile, setMobile] = useState(row.mobile_number ?? "");
   const [instagramUrl, setInstagramUrl] = useState(row.instagram_url ?? "");
+  // null until loaded, so saving never wipes a number that hasn't loaded yet.
+  const [whatsapp, setWhatsapp] = useState<string | null>(null);
+
+  useEffect(() => {
+    void supabase
+      .from("businesses")
+      .select("whatsapp_number")
+      .eq("id", row.id)
+      .maybeSingle()
+      .then(({ data }) => setWhatsapp(data?.whatsapp_number ?? ""));
+  }, [row.id]);
   const [plan, setPlan] = useState<Plan>(row.plan as Plan);
   const [exp, setExp] = useState(row.plan_expires_at?.slice(0, 10) ?? "");
   const [busy, setBusy] = useState(false);
@@ -1162,6 +1174,11 @@ function EditDialog({
       return;
     }
 
+    if (whatsapp?.trim() && !normalizeWhatsAppNumber(whatsapp)) {
+      toast.error("Enter a valid WhatsApp number with country code.");
+      return;
+    }
+
     if (instagramUrl.trim() && !isValidInstagramUrl(instagramUrl)) {
       toast.error("Enter a valid Instagram profile URL.");
       return;
@@ -1189,6 +1206,7 @@ function EditDialog({
         slug,
         google_review_url: url.trim(),
         mobile_number: cleanedMobile || null,
+        ...(whatsapp === null ? {} : { whatsapp_number: normalizeWhatsAppNumber(whatsapp) }),
         instagram_url: instagramUrl.trim() || null,
         plan,
         plan_expires_at: new Date(`${exp}T23:59:59`).toISOString(),
@@ -1254,6 +1272,18 @@ function EditDialog({
               type="tel"
               value={mobile}
               onChange={(e) => setMobile(e.target.value)}
+              placeholder="e.g. +91 98765 43210"
+            />
+          </label>
+
+          <label className="block text-sm font-medium">
+            WhatsApp number (optional)
+            <input
+              className="input-ivory mt-1"
+              type="tel"
+              disabled={whatsapp === null}
+              value={whatsapp ?? ""}
+              onChange={(e) => setWhatsapp(e.target.value)}
               placeholder="e.g. +91 98765 43210"
             />
           </label>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Copy, Quote } from "lucide-react";
 import { toast } from "sonner";
 import { pickReviews } from "@/lib/prewritten";
 import type { Lang } from "@/lib/review";
@@ -117,9 +118,20 @@ export function PrewrittenPicker({
                 type="button"
                 lang={lang}
                 onClick={() => use(review.body)}
-                className="block w-full rounded-2xl border border-border p-4 text-left leading-relaxed text-ink transition hover:border-gold"
+                className="group relative block w-full overflow-hidden rounded-2xl border border-gold/40 bg-gradient-to-br from-white to-ivory py-4 pl-6 pr-4 text-left shadow-[0_6px_20px_-10px_rgba(11,27,52,0.35)] transition duration-200 hover:-translate-y-0.5 hover:border-gold hover:shadow-[0_12px_28px_-12px_rgba(201,162,39,0.7)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold/40 active:translate-y-0 active:scale-[0.99]"
               >
-                {review.body}
+                <span
+                  aria-hidden
+                  className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-gold-light to-gold"
+                />
+                <Quote aria-hidden className="mb-1 h-5 w-5 text-gold" />
+                <span className="block text-[15px] font-medium leading-relaxed text-navy">
+                  {review.body}
+                </span>
+                <span className="mt-3 flex items-center gap-1.5 border-t border-gold/25 pt-2.5 text-xs font-semibold text-[#8a6d10]">
+                  <Copy aria-hidden className="h-3.5 w-3.5" />
+                  {t.cta}
+                </span>
               </button>
             ))}
           </div>

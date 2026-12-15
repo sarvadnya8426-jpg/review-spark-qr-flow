@@ -44,7 +44,7 @@ export const Route = createFileRoute("/r/$slug")({
 
 type Biz = Pick<
   Tables<"businesses">,
-  "id" | "name" | "google_review_url" | "hidden_tag_ids" | "logo_url" | "instagram_url" | "mobile_number"
+  "id" | "name" | "google_review_url" | "hidden_tag_ids" | "logo_url" | "instagram_url"
 >;
 
 type Tag = Tables<"tags">;
@@ -168,6 +168,7 @@ function ReviewPage() {
   const [draft, setDraft] = useState("");
 
   const [mode, setMode] = useState<ReviewMode>("keywords");
+  const [whatsapp, setWhatsapp] = useState<string | null>(null);
   const [ready, setReady] = useState<Tables<"prewritten_reviews">[]>([]);
 
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -213,7 +214,7 @@ function ReviewPage() {
         const { data: business, error: businessError } = await supabase
           .from("businesses")
           .select(
-            "id,name,google_review_url,hidden_tag_ids,logo_url,instagram_url,mobile_number",
+            "id,name,google_review_url,hidden_tag_ids,logo_url,instagram_url",
           )
           .eq("slug", slug)
           .eq("is_active", true)
@@ -246,6 +247,11 @@ function ReviewPage() {
           .select("review_mode")
           .eq("id", business.id)
           .maybeSingle();
+        const { data: whatsappRow } = await supabase
+          .from("businesses")
+          .select("whatsapp_number")
+          .eq("id", business.id)
+          .maybeSingle();
         const nextMode = toReviewMode(modeRow?.review_mode);
         let nextReady: Tables<"prewritten_reviews">[] = [];
 
@@ -261,6 +267,7 @@ function ReviewPage() {
         if (cancelled) return;
 
         setMode(nextMode);
+        setWhatsapp(whatsappRow?.whatsapp_number ?? null);
         setReady(nextReady);
 
         const hiddenIds = business.hidden_tag_ids ?? [];
@@ -437,7 +444,7 @@ function ReviewPage() {
   }
 
   const instagramHref = getInstagramUrl(biz.instagram_url);
-  const whatsappHref = getWhatsAppUrl(biz.mobile_number);
+  const whatsappHref = getWhatsAppUrl(whatsapp);
 
   return (
     <Shell lang={lang}>

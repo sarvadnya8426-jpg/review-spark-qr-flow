@@ -1,3 +1,9 @@
+/** Saved form: "+" and digits, or null when empty or invalid. */
+export function normalizeWhatsAppNumber(value: string | null | undefined): string | null {
+  const url = getWhatsAppUrl(value);
+  return url ? `+${url.slice("https://wa.me/".length)}` : null;
+}
+
 /** wa.me link for a business number; null when the number is missing or invalid. */
 export function getWhatsAppUrl(value: string | null | undefined): string | null {
   let digits = (value ?? "").replace(/\D/g, "");

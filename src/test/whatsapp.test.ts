@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getWhatsAppUrl } from "@/lib/whatsapp";
+import { getWhatsAppUrl, normalizeWhatsAppNumber } from "@/lib/whatsapp";
 
 describe("WhatsApp link", () => {
   it("builds a link from the business mobile number", () => {
@@ -10,5 +10,12 @@ describe("WhatsApp link", () => {
   it("hides the button without a usable number", () => {
     expect(getWhatsAppUrl(null)).toBeNull();
     expect(getWhatsAppUrl("123")).toBeNull();
+  });
+});
+
+describe("saved WhatsApp number", () => {
+  it("is stored as plus and digits", () => {
+    expect(normalizeWhatsAppNumber("98765 43210")).toBe("+919876543210");
+    expect(normalizeWhatsAppNumber("abc")).toBeNull();
   });
 });
