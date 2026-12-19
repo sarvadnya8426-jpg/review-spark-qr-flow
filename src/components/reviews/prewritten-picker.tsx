@@ -58,7 +58,7 @@ function copy(text: string): boolean {
   return copied;
 }
 
-type Review = { id: string; body: string };
+type Review = { id: string; body: string; use_count?: number };
 
 /** Parent sets key={language} so the selection resets on a language change. */
 export function PrewrittenPicker({
@@ -70,7 +70,7 @@ export function PrewrittenPicker({
   lang: Lang;
   stars?: number;
   reviews: Review[];
-  onUse: () => void;
+  onUse: (reviewId?: string) => void;
 }) {
   const t = UI[lang];
   const [shown, setShown] = useState(() => pickReviews(reviews));
@@ -80,10 +80,10 @@ export function PrewrittenPicker({
   const wantsOwn = writing ?? stars <= 3;
   const showBox = wantsOwn || reviews.length === 0;
 
-  function use(text: string) {
+  function use(text: string, reviewId?: string) {
     if (copy(text)) toast.success(t.copied);
     else toast.error(t.failed);
-    onUse();
+    onUse(reviewId);
   }
 
   return (
@@ -117,7 +117,7 @@ export function PrewrittenPicker({
                 key={review.id}
                 type="button"
                 lang={lang}
-                onClick={() => use(review.body)}
+                onClick={() => use(review.body, review.id)}
                 className="group relative block w-full overflow-hidden rounded-2xl border border-gold/40 bg-gradient-to-br from-white to-ivory py-4 pl-6 pr-4 text-left shadow-[0_6px_20px_-10px_rgba(11,27,52,0.35)] transition duration-200 hover:-translate-y-0.5 hover:border-gold hover:shadow-[0_12px_28px_-12px_rgba(201,162,39,0.7)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold/40 active:translate-y-0 active:scale-[0.99]"
               >
                 <span

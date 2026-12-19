@@ -30,6 +30,9 @@ import { AppHeader } from "@/components/app-header";
 import { Skeleton, HonestFooter } from "@/components/brand";
 import { WordsPanel } from "@/components/reviews/words-panel";
 import { normalizeWhatsAppNumber } from "@/lib/whatsapp";
+import { QuickActions } from "@/components/quick-actions";
+import { WeeklySummary } from "@/components/weekly-summary";
+import { reviewLinkIssue } from "@/lib/link-check";
 import { usePermissions } from "@/components/reviews/permissions";
 import { OwnerModeCard } from "@/components/reviews/owner-mode-card";
 import type { ReviewMode } from "@/lib/prewritten";
@@ -290,6 +293,10 @@ function Dashboard() {
 
             {biz && <PlanCard biz={biz} />}
 
+            {biz && <QuickActions link={link} shopName={biz.name} />}
+
+            {biz && <WeeklySummary events={events} />}
+
             {biz && <Stats events={events} />}
 
             {biz && !hasBusinessMobile(biz.mobile_number) && (
@@ -330,19 +337,23 @@ function Dashboard() {
               )}
             </div>
 
-            {biz && <OwnerModeCard key={biz.id} businessId={biz.id} onChange={setReviewMode} />}
+            {biz && (
+              <div id="review-mode" className="space-y-6">
+              {biz && <OwnerModeCard key={biz.id} businessId={biz.id} onChange={setReviewMode} />}
 
-            {biz && reviewMode === "keywords" && (
-              <WordsPanel
-                readOnly={!permissions?.can_edit_words}
-                biz={biz}
-                tags={tags}
-                onChange={() => void load()}
-                onSaved={() => {
-                  setFlag(biz.id, "words");
-                  rerender();
-                }}
-              />
+              {biz && reviewMode === "keywords" && (
+                <WordsPanel
+                  readOnly={!permissions?.can_edit_words}
+                  biz={biz}
+                  tags={tags}
+                  onChange={() => void load()}
+                  onSaved={() => {
+                    setFlag(biz.id, "words");
+                    rerender();
+                  }}
+                />
+              )}
+              </div>
             )}
           </>
         )}
@@ -1155,6 +1166,11 @@ function ShopForm({
           Find this in your Google Business Profile using “Ask for reviews”
           or “Share review form”, then copy the link.
         </p>
+        {url.trim() && reviewLinkIssue(url) && (
+          <p role="alert" className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+            {reviewLinkIssue(url)}
+          </p>
+        )}
       </Field>
 
       <div className="space-y-3">

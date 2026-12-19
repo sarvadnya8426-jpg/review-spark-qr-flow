@@ -50,6 +50,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { reviewLinkIssue } from "@/lib/link-check";
+import { weeklyMessage } from "@/lib/weekly";
 import { normalizeWhatsAppNumber } from "@/lib/whatsapp";
 import { ReviewEditor } from "@/components/reviews/review-editor";
 import { isValidGoogleUrl, SLUG_RE } from "@/lib/review";
@@ -147,6 +149,28 @@ function normalizePhone(value: string | null | undefined) {
   if (digits.length === 10) digits = `91${digits}`;
 
   return digits;
+}
+
+async function sendWeeklyReport(row: Row, phoneDigits: string) {
+  // Opened first so the browser doesn't block the pop-up while data loads.
+  const popup = window.open("", "_blank");
+  const since = new Date(Date.now() - 14 * 864e5).toISOString();
+  const { data, error } = await supabase
+    .from("events")
+    .select("type,created_at")
+    .eq("business_id", row.id)
+    .gte("created_at", since)
+    .limit(10000);
+
+  if (error) {
+    popup?.close();
+    toast.error("Couldn't load this shop's activity.");
+    return;
+  }
+
+  const link = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(weeklyMessage(row.name, data ?? []))}`;
+  if (popup) popup.location.href = link;
+  else window.location.href = link;
 }
 
 function renewalMessage(row: Row) {
@@ -767,6 +791,16 @@ function Admin() {
                               <CreditCard className="h-3.5 w-3.5" />
                               {planName}
                             </span>
+
+                            {reviewLinkIssue(r.google_review_url) && (
+                              <span
+                                title={reviewLinkIssue(r.google_review_url) ?? undefined}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800"
+                              >
+                                <AlertCircle className="h-3.5 w-3.5" />
+                                Check review link
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -854,6 +888,16 @@ function Admin() {
         <Phone className="h-4 w-4" />
         Call
       </a>
+
+      <button
+        type="button"
+        onClick={() => void sendWeeklyReport(r, phoneDigits)}
+        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
+        title={`Send ${r.name} their weekly report on WhatsApp`}
+      >
+        <Activity className="h-4 w-4" />
+        Weekly report
+      </button>
     </>
   ) : (
     <div className="flex items-start gap-2 rounded-xl border border-amber-100 bg-amber-50 p-3 text-xs leading-5 text-amber-800">

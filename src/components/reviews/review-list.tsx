@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PREVIEW_COUNT } from "@/lib/prewritten";
 import type { Lang } from "@/lib/review";
 
 export type ReadOnlyReview = { id: string; language: string; body: string };
@@ -6,7 +7,9 @@ export type ReadOnlyReview = { id: string; language: string; body: string };
 /** View only: no add, edit or delete controls. */
 export function ReviewList({ reviews }: { reviews: ReadOnlyReview[] }) {
   const [lang, setLang] = useState<Lang>("en");
-  const visible = reviews.filter((review) => review.language === lang);
+  const [expanded, setExpanded] = useState(false);
+  const all = reviews.filter((review) => review.language === lang);
+  const visible = expanded ? all : all.slice(0, PREVIEW_COUNT);
 
   return (
     <div className="mt-4">
@@ -22,7 +25,10 @@ export function ReviewList({ reviews }: { reviews: ReadOnlyReview[] }) {
             key={key}
             type="button"
             aria-pressed={lang === key}
-            onClick={() => setLang(key)}
+            onClick={() => {
+              setLang(key);
+              setExpanded(false);
+            }}
             className={lang === key ? "btn-gold !py-2" : "btn-outline !py-2"}
           >
             {label} ({reviews.filter((r) => r.language === key).length})
@@ -40,6 +46,15 @@ export function ReviewList({ reviews }: { reviews: ReadOnlyReview[] }) {
             </li>
           ))}
         </ul>
+      )}
+      {all.length > PREVIEW_COUNT && (
+        <button
+          type="button"
+          className="mt-3 text-sm font-medium text-navy underline"
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? "Show less" : `Show more (${all.length - PREVIEW_COUNT} more)`}
+        </button>
       )}
     </div>
   );

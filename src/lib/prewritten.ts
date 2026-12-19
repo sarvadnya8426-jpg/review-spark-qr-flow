@@ -1,11 +1,17 @@
+/** How many reviews a list shows before "Show more". */
+export const PREVIEW_COUNT = 4;
+
 export type ReviewMode = "keywords" | "prewritten";
 
 export function toReviewMode(value: unknown): ReviewMode {
   return value === "prewritten" ? "prewritten" : "keywords";
 }
 
-/** Random selection that prefers items not in the previous selection. */
-export function pickReviews<T extends { id: string }>(
+/**
+ * Picks reviews to show: least-used first, random order among equals.
+ * Reviews shown in the previous pick go last, so "New reviews" gives fresh ones.
+ */
+export function pickReviews<T extends { id: string; use_count?: number }>(
   all: T[],
   previous: T[] = [],
   count = 4,
@@ -18,9 +24,12 @@ export function pickReviews<T extends { id: string }>(
     }
     return copy;
   };
+  // Sorting a shuffled list keeps ties in random order (sort is stable).
+  const leastUsed = (list: T[]) =>
+    shuffle(list).sort((a, b) => (a.use_count ?? 0) - (b.use_count ?? 0));
   const seen = new Set(previous.map((item) => item.id));
   return [
-    ...shuffle(all.filter((item) => !seen.has(item.id))),
-    ...shuffle(all.filter((item) => seen.has(item.id))),
+    ...leastUsed(all.filter((item) => !seen.has(item.id))),
+    ...leastUsed(all.filter((item) => seen.has(item.id))),
   ].slice(0, count);
 }

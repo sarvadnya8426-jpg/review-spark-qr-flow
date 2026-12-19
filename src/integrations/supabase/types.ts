@@ -21,6 +21,7 @@ export type Database = {
           created_at: string
           id: string
           language: string
+          use_count: number
         }
         Insert: {
           business_id: string
@@ -28,6 +29,7 @@ export type Database = {
           created_at?: string
           id?: string
           language: string
+          use_count?: number
         }
         Update: {
           business_id?: string
@@ -35,6 +37,7 @@ export type Database = {
           created_at?: string
           id?: string
           language?: string
+          use_count?: number
         }
         Relationships: []
       }
@@ -203,6 +206,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      record_prewritten_use: {
+        Args: { _id: string }
+        Returns: undefined
+      }
       admin_businesses: {
         Args: never
         Returns: {

@@ -375,7 +375,7 @@ export function AppHeader({ panel = "owner" }: { panel?: "owner" | "admin" }) {
           <a href="#activity" className="panel-nav"><BarChart3 className="h-4 w-4" />Review activity</a>
           <a href="#shop-details" className="panel-nav"><Store className="h-4 w-4" />Shop details</a>
           <a href="#qr-code" className="panel-nav"><QrCode className="h-4 w-4" />QR code</a>
-          <a href="#words" className="panel-nav"><MessageSquare className="h-4 w-4" />Review words</a>
+          <a href="#review-mode" className="panel-nav"><MessageSquare className="h-4 w-4" />Review mode &amp; words</a>
           <a href="#plan" className="panel-nav"><Crown className="h-4 w-4" />Your plan</a>
         </>}
       </nav>

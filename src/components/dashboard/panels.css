@@ -31,6 +31,8 @@
   font-family: var(--font-sans);
 }
 .dashboard-theme h1, .dashboard-theme h2, .dashboard-theme h3, .dashboard-theme h4, .dashboard-theme .font-serif { font-family: var(--font-sans); letter-spacing: 0; font-weight: 600; }
+/* The logo keeps the same serif lettering as the home page. */
+.dashboard-theme .font-serif.logo-wordmark { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.025em; }
 .dashboard-theme h1 { font-size: 1.875rem; line-height: 1.3; overflow-wrap: anywhere; }
 .dashboard-theme h2 { font-size: 1.0625rem; }
 .dashboard-theme h3 { font-size: 1rem; }

@@ -1,4 +1,3 @@
-
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -26,14 +25,12 @@ export const Route = createFileRoute("/r/$slug")({
       { title: "Leave a review — Review Spark" },
       {
         name: "description",
-        content:
-          "Share an honest Google review in English, Hindi or Marathi.",
+        content: "Share an honest Google review in English, Hindi or Marathi.",
       },
       { property: "og:title", content: "Leave a review — Review Spark" },
       {
         property: "og:description",
-        content:
-          "Share an honest Google review in English, Hindi or Marathi.",
+        content: "Share an honest Google review in English, Hindi or Marathi.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -61,8 +58,7 @@ const UI = {
     cta: "Copy and open Google",
     hint: "Paste your review on Google and tap Post.",
     copied: "Review copied! Paste it on Google.",
-    copyFail:
-      "Couldn't copy automatically — please select the text and copy it.",
+    copyFail: "Couldn't copy automatically — please select the text and copy it.",
     missingTitle: "Page unavailable",
     missingMessage:
       "This review page isn't active right now. Please ask the shop for a new QR code.",
@@ -80,8 +76,7 @@ const UI = {
     copied: "रिव्यू कॉपी हो गया! Google पर पेस्ट करें।",
     copyFail: "अपने आप कॉपी नहीं हुआ — टेक्स्ट चुनकर कॉपी करें।",
     missingTitle: "पेज उपलब्ध नहीं है",
-    missingMessage:
-      "यह रिव्यू पेज अभी सक्रिय नहीं है। कृपया दुकान से नया QR कोड लें।",
+    missingMessage: "यह रिव्यू पेज अभी सक्रिय नहीं है। कृपया दुकान से नया QR कोड लें।",
   },
   mr: {
     rate: "तुमचा अनुभव कसा होता?",
@@ -96,8 +91,7 @@ const UI = {
     copied: "रिव्ह्यू कॉपी झाला! Google वर पेस्ट करा.",
     copyFail: "आपोआप कॉपी झालं नाही — मजकूर निवडून कॉपी करा.",
     missingTitle: "पेज उपलब्ध नाही",
-    missingMessage:
-      "हे रिव्ह्यू पेज सध्या सक्रिय नाही. कृपया दुकानाकडून नवीन QR कोड घ्या.",
+    missingMessage: "हे रिव्ह्यू पेज सध्या सक्रिय नाही. कृपया दुकानाकडून नवीन QR कोड घ्या.",
   },
 } as const;
 
@@ -107,9 +101,12 @@ function getInstagramUrl(value: string | null | undefined): string | null {
     const url = new URL(value.trim());
     if (
       url.protocol !== "https:" ||
-      !["instagram.com", "www.instagram.com", "m.instagram.com"].includes(url.hostname.toLowerCase()) ||
+      !["instagram.com", "www.instagram.com", "m.instagram.com"].includes(
+        url.hostname.toLowerCase(),
+      ) ||
       url.pathname.split("/").filter(Boolean).length < 1
-    ) return null;
+    )
+      return null;
     return url.href;
   } catch {
     return null;
@@ -213,9 +210,7 @@ function ReviewPage() {
       try {
         const { data: business, error: businessError } = await supabase
           .from("businesses")
-          .select(
-            "id,name,google_review_url,hidden_tag_ids,logo_url,instagram_url",
-          )
+          .select("id,name,google_review_url,hidden_tag_ids,logo_url,instagram_url")
           .eq("slug", slug)
           .eq("is_active", true)
           .maybeSingle();
@@ -230,9 +225,7 @@ function ReviewPage() {
         const { data: availableTags, error: tagsError } = await supabase
           .from("tags")
           .select("*")
-          .or(
-            `business_id.is.null,business_id.eq.${business.id}`,
-          )
+          .or(`business_id.is.null,business_id.eq.${business.id}`)
           .order("sort_order");
 
         if (cancelled) return;
@@ -321,9 +314,7 @@ function ReviewPage() {
   // Convert selected tags and custom words into the generator's input.
   const words = useMemo(() => {
     const combined = [
-      ...tags
-        .filter((tag) => selected.includes(tag.id))
-        .map((tag) => label(tag, lang)),
+      ...tags.filter((tag) => selected.includes(tag.id)).map((tag) => label(tag, lang)),
       ...own,
     ];
 
@@ -331,9 +322,7 @@ function ReviewPage() {
     return combined.filter(
       (word, index) =>
         combined.findIndex(
-          (candidate) =>
-            candidate.trim().toLocaleLowerCase() ===
-            word.trim().toLocaleLowerCase(),
+          (candidate) => candidate.trim().toLocaleLowerCase() === word.trim().toLocaleLowerCase(),
         ) === index,
     );
   }, [tags, selected, own, lang]);
@@ -356,9 +345,7 @@ function ReviewPage() {
 
   function toggleTag(tagId: string) {
     setSelected((current) =>
-      current.includes(tagId)
-        ? current.filter((id) => id !== tagId)
-        : [...current, tagId],
+      current.includes(tagId) ? current.filter((id) => id !== tagId) : [...current, tagId],
     );
   }
 
@@ -370,15 +357,9 @@ function ReviewPage() {
     if (!value) return;
 
     const alreadyExists = [
-      ...tags
-        .filter((tag) => selected.includes(tag.id))
-        .map((tag) => label(tag, lang)),
+      ...tags.filter((tag) => selected.includes(tag.id)).map((tag) => label(tag, lang)),
       ...own,
-    ].some(
-      (word) =>
-        word.trim().toLocaleLowerCase() ===
-        value.toLocaleLowerCase(),
-    );
+    ].some((word) => word.trim().toLocaleLowerCase() === value.toLocaleLowerCase());
 
     if (alreadyExists) {
       setOwnInput("");
@@ -415,10 +396,7 @@ function ReviewPage() {
         <Skeleton className="mx-auto mt-6 h-10 w-64" />
         <div className="mt-8 flex flex-wrap justify-center gap-2">
           {Array.from({ length: 8 }).map((_, index) => (
-            <Skeleton
-              key={index}
-              className="h-9 w-28 rounded-full"
-            />
+            <Skeleton key={index} className="h-9 w-28 rounded-full" />
           ))}
         </div>
         <Skeleton className="mt-8 h-32" />
@@ -431,13 +409,9 @@ function ReviewPage() {
       <Shell lang={lang}>
         <div className="card-premium animate-fade-up p-10 text-center">
           <StoreIcon className="mx-auto h-12 w-12 text-gold" />
-          <h1 className="mt-4 text-3xl text-navy">
-            {t.missingTitle}
-          </h1>
+          <h1 className="mt-4 text-3xl text-navy">{t.missingTitle}</h1>
           <div className="gold-divider mx-auto my-4" />
-          <p className="text-muted-foreground">
-            {t.missingMessage}
-          </p>
+          <p className="text-muted-foreground">{t.missingMessage}</p>
         </div>
       </Shell>
     );
@@ -488,9 +462,7 @@ function ReviewPage() {
             onClick={() => setLang(key)}
             aria-pressed={lang === key}
             className={`rounded-full py-2 font-medium transition-all ${
-              lang === key
-                ? "btn-gold !rounded-full !py-2"
-                : "text-muted-foreground"
+              lang === key ? "btn-gold !rounded-full !py-2" : "text-muted-foreground"
             }`}
           >
             {text}
@@ -512,9 +484,7 @@ function ReviewPage() {
       )}
 
       {/* Business name */}
-      <h1 className="mt-8 text-center text-4xl text-navy animate-fade-up">
-        {biz.name}
-      </h1>
+      <h1 className="mt-8 text-center text-4xl text-navy animate-fade-up">{biz.name}</h1>
 
       <div className="gold-divider mx-auto mt-4" />
 
@@ -536,9 +506,7 @@ function ReviewPage() {
           >
             <Star
               className={`h-10 w-10 transition-colors ${
-                number <= stars
-                  ? "fill-gold text-gold"
-                  : "text-gold/40"
+                number <= stars ? "fill-gold text-gold" : "text-gold/40"
               }`}
             />
           </button>
@@ -551,7 +519,9 @@ function ReviewPage() {
           lang={lang}
           stars={stars}
           reviews={ready.filter((review) => review.language === lang)}
-          onUse={() => {
+          onUse={(reviewId) => {
+            // Counts the use so least-used reviews are shown first next time.
+            if (reviewId) void supabase.rpc("record_prewritten_use", { _id: reviewId });
             log("copy");
             log("google_click");
             window.open(biz.google_review_url, "_blank", "noopener,noreferrer");
@@ -559,128 +529,113 @@ function ReviewPage() {
         />
       ) : (
         <>
-      {/* Review keyword selection */}
-      <p className="mt-8 text-center font-medium">{t.pick}</p>
+          {/* Review keyword selection */}
+          <p className="mt-8 text-center font-medium">{t.pick}</p>
 
-      <div className="mt-3 flex flex-wrap justify-center gap-2">
-        {tags.map((tag, index) => {
-          const isSelected = selected.includes(tag.id);
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            {tags.map((tag, index) => {
+              const isSelected = selected.includes(tag.id);
 
-          return (
-            <button
-              key={tag.id}
-              type="button"
-              data-selected={isSelected}
-              aria-pressed={isSelected}
-              className="chip animate-chip"
-              style={{ animationDelay: `${index * 35}ms` }}
-              onClick={() => toggleTag(tag.id)}
-            >
-              {isSelected && <Check className="h-3.5 w-3.5" />}
-              {label(tag, lang)}
+              return (
+                <button
+                  key={tag.id}
+                  type="button"
+                  data-selected={isSelected}
+                  aria-pressed={isSelected}
+                  className="chip animate-chip"
+                  style={{ animationDelay: `${index * 35}ms` }}
+                  onClick={() => toggleTag(tag.id)}
+                >
+                  {isSelected && <Check className="h-3.5 w-3.5" />}
+                  {label(tag, lang)}
+                </button>
+              );
+            })}
+
+            {own.map((word) => (
+              <button
+                key={word}
+                type="button"
+                data-selected="true"
+                className="chip animate-chip"
+                onClick={() => setOwn((current) => current.filter((item) => item !== word))}
+                aria-label={`Remove ${word}`}
+              >
+                <Check className="h-3.5 w-3.5" />
+                {word}
+              </button>
+            ))}
+          </div>
+
+          {/* Add a custom keyword */}
+          <form className="mx-auto mt-3 flex max-w-xs gap-2" onSubmit={addOwnWord}>
+            <input
+              className="input-ivory !py-2 text-sm"
+              placeholder={t.own}
+              value={ownInput}
+              onChange={(event) => setOwnInput(event.target.value)}
+              maxLength={40}
+              aria-label={t.own}
+            />
+
+            <button type="submit" className="btn-outline !px-3 !py-2" aria-label={t.own}>
+              <Plus className="h-4 w-4" />
             </button>
-          );
-        })}
+          </form>
 
-        {own.map((word) => (
+          {/* Review length and regeneration */}
+          <div className="mt-8 flex items-center justify-between gap-3">
+            <div className="grid grid-cols-2 rounded-full bg-muted p-1 text-sm">
+              {(["short", "detailed"] as const).map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setLength(item)}
+                  aria-pressed={length === item}
+                  className={`rounded-full px-4 py-1.5 transition-all ${
+                    length === item ? "bg-card text-navy shadow" : "text-muted-foreground"
+                  }`}
+                >
+                  {t[item]}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSeed((current) => current + 1)}
+              className="btn-outline !py-1.5 text-sm"
+            >
+              <RefreshCw className="h-4 w-4" />
+              {t.regen}
+            </button>
+          </div>
+
+          {/* Editable generated review */}
+          <label className="mt-4 block text-sm text-muted-foreground">
+            {t.draft}
+            <textarea
+              ref={taRef}
+              lang={lang}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              rows={length === "short" ? 4 : 7}
+              className="input-ivory mt-2 resize-none text-base leading-relaxed text-ink"
+            />
+          </label>
+
+          {/* Copy and open Google */}
           <button
-            key={word}
             type="button"
-            data-selected="true"
-            className="chip animate-chip"
-            onClick={() =>
-              setOwn((current) =>
-                current.filter((item) => item !== word),
-              )
-            }
-            aria-label={`Remove ${word}`}
+            onClick={go}
+            disabled={!draft.trim()}
+            className="btn-gold mt-5 w-full py-4 text-lg"
           >
-            <Check className="h-3.5 w-3.5" />
-            {word}
+            <ExternalLink className="h-5 w-5" />
+            {t.cta}
           </button>
-        ))}
-      </div>
 
-      {/* Add a custom keyword */}
-      <form
-        className="mx-auto mt-3 flex max-w-xs gap-2"
-        onSubmit={addOwnWord}
-      >
-        <input
-          className="input-ivory !py-2 text-sm"
-          placeholder={t.own}
-          value={ownInput}
-          onChange={(event) => setOwnInput(event.target.value)}
-          maxLength={40}
-          aria-label={t.own}
-        />
-
-        <button
-          type="submit"
-          className="btn-outline !px-3 !py-2"
-          aria-label={t.own}
-        >
-          <Plus className="h-4 w-4" />
-        </button>
-      </form>
-
-      {/* Review length and regeneration */}
-      <div className="mt-8 flex items-center justify-between gap-3">
-        <div className="grid grid-cols-2 rounded-full bg-muted p-1 text-sm">
-          {(["short", "detailed"] as const).map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setLength(item)}
-              aria-pressed={length === item}
-              className={`rounded-full px-4 py-1.5 transition-all ${
-                length === item
-                  ? "bg-card text-navy shadow"
-                  : "text-muted-foreground"
-              }`}
-            >
-              {t[item]}
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setSeed((current) => current + 1)}
-          className="btn-outline !py-1.5 text-sm"
-        >
-          <RefreshCw className="h-4 w-4" />
-          {t.regen}
-        </button>
-      </div>
-
-      {/* Editable generated review */}
-      <label className="mt-4 block text-sm text-muted-foreground">
-        {t.draft}
-        <textarea
-          ref={taRef}
-          lang={lang}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          rows={length === "short" ? 4 : 7}
-          className="input-ivory mt-2 resize-none text-base leading-relaxed text-ink"
-        />
-      </label>
-
-      {/* Copy and open Google */}
-      <button
-        type="button"
-        onClick={go}
-        disabled={!draft.trim()}
-        className="btn-gold mt-5 w-full py-4 text-lg"
-      >
-        <ExternalLink className="h-5 w-5" />
-        {t.cta}
-      </button>
-
-      <p className="mt-3 text-center text-sm text-muted-foreground">
-        {t.hint}
-      </p>
+          <p className="mt-3 text-center text-sm text-muted-foreground">{t.hint}</p>
         </>
       )}
 
@@ -699,13 +654,7 @@ function ReviewPage() {
   );
 }
 
-function Shell({
-  children,
-  lang = "en",
-}: {
-  children: React.ReactNode;
-  lang?: Lang;
-}) {
+function Shell({ children, lang = "en" }: { children: React.ReactNode; lang?: Lang }) {
   return (
     <div lang={lang} className="min-h-screen">
       <div className="bg-navy-hero h-28" />
@@ -713,9 +662,7 @@ function Shell({
       <main className="mx-auto -mt-16 max-w-lg px-4 pb-6">
         <div className="card-premium p-6">{children}</div>
 
-        <p className="py-6 text-center text-xs text-muted-foreground">
-          Turn Feedback Into Growth
-        </p>
+        <p className="py-6 text-center text-xs text-muted-foreground">Turn Feedback Into Growth</p>
       </main>
     </div>
   );

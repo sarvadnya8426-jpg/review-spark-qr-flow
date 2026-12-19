@@ -17,7 +17,7 @@ export function Logo({ light = false }: { light?: boolean }) {
       />
 
       <span
-        className={`font-serif text-xl font-semibold tracking-tight ${
+        className={`logo-wordmark font-serif text-xl font-semibold tracking-tight ${
           light ? "text-ivory" : "text-navy"
         }`}
       >

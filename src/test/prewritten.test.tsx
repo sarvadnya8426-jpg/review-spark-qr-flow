@@ -4,7 +4,10 @@ import { PrewrittenPicker } from "@/components/reviews/prewritten-picker";
 import { ReviewList } from "@/components/reviews/review-list";
 import { pickReviews, toReviewMode } from "@/lib/prewritten";
 
-const reviews = Array.from({ length: 6 }, (_, i) => ({ id: `${i}`, body: `Sample review number ${i}` }));
+const reviews = Array.from({ length: 6 }, (_, i) => ({
+  id: `${i}`,
+  body: `Sample review number ${i}`,
+}));
 
 describe("pre-written reviews", () => {
   it("defaults to keyword mode", () => {
@@ -14,7 +17,12 @@ describe("pre-written reviews", () => {
 
   it("shows unseen reviews first", () => {
     const next = pickReviews(reviews, reviews.slice(0, 4));
-    expect(next.slice(0, 2).map((r) => r.id).sort()).toEqual(["4", "5"]);
+    expect(
+      next
+        .slice(0, 2)
+        .map((r) => r.id)
+        .sort(),
+    ).toEqual(["4", "5"]);
     expect(next).toHaveLength(4);
   });
 
@@ -43,5 +51,42 @@ describe("star rating", () => {
   it("starts with an empty box for low ratings", () => {
     render(<PrewrittenPicker lang="en" stars={2} reviews={reviews} onUse={() => {}} />);
     expect(screen.getByRole("textbox")).toBeTruthy();
+  });
+});
+
+describe("rotation", () => {
+  it("shows the least-used reviews first", () => {
+    const list = [
+      { id: "a", use_count: 9 },
+      { id: "b", use_count: 0 },
+      { id: "c", use_count: 3 },
+      { id: "d", use_count: 1 },
+      { id: "e", use_count: 20 },
+    ];
+    expect(pickReviews(list).map((r) => r.id)).toEqual(["b", "d", "c", "a"]);
+  });
+
+  it("gives fresh reviews on reshuffle", () => {
+    const list = Array.from({ length: 8 }, (_, i) => ({ id: `${i}`, use_count: i }));
+    const first = pickReviews(list);
+    const second = pickReviews(list, first);
+    expect(second.map((r) => r.id).sort()).toEqual(["4", "5", "6", "7"]);
+  });
+});
+
+describe("review list preview", () => {
+  const many = Array.from({ length: 6 }, (_, i) => ({
+    id: `${i}`,
+    language: "en",
+    body: `Owner review number ${i}`,
+  }));
+
+  it("shows four reviews and a show more button", () => {
+    render(<ReviewList reviews={many} />);
+    expect(screen.getAllByText(/Owner review number/)).toHaveLength(4);
+    fireEvent.click(screen.getByRole("button", { name: /show more \(2 more\)/i }));
+    expect(screen.getAllByText(/Owner review number/)).toHaveLength(6);
+    fireEvent.click(screen.getByRole("button", { name: /show less/i }));
+    expect(screen.getAllByText(/Owner review number/)).toHaveLength(4);
   });
 });
