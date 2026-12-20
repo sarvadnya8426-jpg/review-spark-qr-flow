@@ -1,0 +1,48 @@
+/* Sticky Save bar for the shop form. The card clips overflow, so this one stays visible. */
+.dashboard-theme .card-premium.shop-form { overflow: visible; }
+.dashboard-theme .shop-form-save {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  margin: 0 -1.5rem -1.5rem;
+  padding: 0.85rem 1.5rem;
+  border-top: 1px solid var(--rs-border, #e4e9f2);
+  border-radius: 0 0 20px 20px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(6px);
+}
+
+/* Bottom menu for screens too small for the sidebar (the sidebar shows from 1200px). */
+.dashboard-theme .mobile-nav { display: none; }
+.dashboard-theme main [id] { scroll-margin-top: 5rem; }
+
+@media (max-width: 1199px) {
+  .dashboard-theme .mobile-nav {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 55;
+    display: flex;
+    justify-content: space-around;
+    padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--rs-border, #e4e9f2);
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 -6px 20px rgba(11, 27, 52, 0.08);
+  }
+  .dashboard-theme .mobile-nav a {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    min-height: 3rem;
+    justify-content: center;
+    border-radius: 12px;
+    color: #3b4a63;
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+  .dashboard-theme .mobile-nav a:active { background: #f1f4fa; }
+  .dashboard-theme:has(.mobile-nav) main { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  /* Keep the Save bar above the bottom menu. */
+  .dashboard-theme .shop-form-save { bottom: calc(3.6rem + env(safe-area-inset-bottom)); }
+}

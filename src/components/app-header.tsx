@@ -381,6 +381,15 @@ export function AppHeader({ panel = "owner" }: { panel?: "owner" | "admin" }) {
       </nav>
       <div className="mt-auto border-t border-border px-3 pt-5"><p className="text-xs text-muted-foreground">Review Spark</p><p className="mt-1 text-xs font-medium">{panel === "admin" ? "Super Admin workspace" : "Business owner workspace"}</p></div>
     </aside>
+    {panel === "owner" && (
+      <nav className="mobile-nav" aria-label="Dashboard sections">
+        <a href="#activity"><BarChart3 className="h-5 w-5" /><span>Activity</span></a>
+        <a href="#shop-details"><Store className="h-5 w-5" /><span>Shop</span></a>
+        <a href="#qr-code"><QrCode className="h-5 w-5" /><span>QR</span></a>
+        <a href="#review-mode"><MessageSquare className="h-5 w-5" /><span>Reviews</span></a>
+        <a href="#plan"><Crown className="h-5 w-5" /><span>Plan</span></a>
+      </nav>
+    )}
     <header className="panel-header">
       <div className="panel-header-inner mx-auto flex items-center justify-between gap-3">
         <Logo />

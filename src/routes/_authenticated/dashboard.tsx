@@ -25,6 +25,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import "@/components/dashboard/panels.css";
 import "@/components/dashboard/dashboard-redesign.css";
+import "@/components/dashboard/mobile-polish.css";
+
 import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/app-header";
 import { Skeleton, HonestFooter } from "@/components/brand";
@@ -287,8 +289,18 @@ function Dashboard() {
           </div>
         ) : (
           <>
-            {!steps.every((step) => step.done) && (
-              <Checklist steps={steps} />
+            {!steps.every((step) => step.done) && !(biz && flag(biz.id, "checklist-hidden")) && (
+              <Checklist
+                steps={steps}
+                onHide={
+                  biz
+                    ? () => {
+                        setFlag(biz.id, "checklist-hidden");
+                        rerender();
+                      }
+                    : undefined
+                }
+              />
             )}
 
             {biz && <PlanCard biz={biz} />}
@@ -366,8 +378,10 @@ function Dashboard() {
 
 function Checklist({
   steps,
+  onHide,
 }: {
   steps: { label: string; done: boolean }[];
+  onHide?: (() => void) | undefined;
 }) {
   const done = steps.filter((step) => step.done).length;
 
@@ -377,6 +391,11 @@ function Checklist({
         <h2 className="text-xl text-navy">Getting started</h2>
         <span className="text-sm text-muted-foreground">
           {done}/{steps.length} done
+          {onHide && (
+            <button type="button" className="ml-3 underline" onClick={onHide}>
+              Hide
+            </button>
+          )}
         </span>
       </div>
 
@@ -1088,7 +1107,7 @@ function ShopForm({
     <form
       id="shop-details"
       onSubmit={save}
-      className="card-premium animate-fade-up space-y-4 p-6"
+      className="card-premium shop-form animate-fade-up space-y-4 p-6"
     >
       <h2 className="text-xl text-navy">Shop details</h2>
 
@@ -1240,15 +1259,17 @@ function ShopForm({
         </Button>
       </div>
 
-      <Button
-        variant="ghost"
-        type="submit"
-        className="btn-gold"
-        disabled={busy || logoBusy}
-      >
-        {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-        Save details
-      </Button>
+      <div className="shop-form-save">
+        <Button
+          variant="ghost"
+          type="submit"
+          className="btn-gold"
+          disabled={busy || logoBusy}
+        >
+          {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+          Save details
+        </Button>
+      </div>
     </form>
   );
 }

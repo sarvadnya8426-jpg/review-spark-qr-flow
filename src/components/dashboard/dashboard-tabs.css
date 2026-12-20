@@ -1,0 +1,87 @@
+.dashboard-theme .dash-tabs {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--rs-border, #e4e9f2);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 6px 22px rgba(11, 27, 52, 0.06);
+  scrollbar-width: none;
+}
+.dashboard-theme .dash-tabs::-webkit-scrollbar { display: none; }
+.dashboard-theme .dash-tab {
+  flex: 0 0 auto;
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: #3b4a63;
+  font: 600 0.875rem/1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.dashboard-theme .dash-tab:hover { background: #f1f4fa; }
+.dashboard-theme .dash-tab[aria-selected="true"] { background: #0b1b34; color: #fff; }
+.dashboard-theme .dash-tab:focus-visible { outline: 3px solid rgba(201, 162, 39, 0.5); outline-offset: 2px; }
+
+.dashboard-theme .dash-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 1.75rem;
+  border-radius: 26px;
+  color: #fff;
+  background: radial-gradient(circle at 85% 10%, rgba(224, 187, 74, 0.55), transparent 45%),
+    linear-gradient(135deg, #0b1b34 0%, #12294d 100%);
+  box-shadow: 0 18px 40px -18px rgba(11, 27, 52, 0.6);
+}
+.dashboard-theme .dash-hero-eyebrow { font-size: 0.9rem; font-weight: 600; opacity: 0.9; }
+.dashboard-theme .dash-hero-number { font: 700 3.5rem/1.05 var(--font-sans); letter-spacing: -0.03em; color: #f1d98a; }
+.dashboard-theme .dash-hero-icon {
+  display: grid; place-items: center; width: 4rem; height: 4rem;
+  border-radius: 20px; background: rgba(255, 255, 255, 0.12);
+}
+
+.dashboard-theme .dash-stat {
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--rs-border, #e4e9f2);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 5px 22px rgba(18, 35, 63, 0.05);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.dashboard-theme .dash-stat:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(18, 35, 63, 0.1); }
+.dashboard-theme .dash-stat-icon {
+  display: grid; place-items: center; width: 2rem; height: 2rem; margin-bottom: 0.6rem;
+  border-radius: 999px; background: #faf3dc; color: #8a6d10;
+}
+.dashboard-theme .dash-stat-value { font: 700 1.9rem/1.2 var(--font-sans); letter-spacing: -0.02em; color: #0b1b34; }
+
+.dashboard-theme .dash-bars { display: flex; align-items: flex-end; gap: 0.6rem; height: 10rem; margin-top: 1.25rem; }
+.dashboard-theme .dash-bar-col { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 0.35rem; height: 100%; }
+.dashboard-theme .dash-bar-stack { display: flex; flex: 1; flex-direction: column-reverse; justify-content: flex-start; width: 100%; max-width: 2.2rem; }
+.dashboard-theme .dash-bar { display: block; width: 100%; }
+.dashboard-theme .dash-bar-scans { background: #0b1b34; border-radius: 0 0 8px 8px; min-height: 0; }
+.dashboard-theme .dash-bar-copies { background: #d4a72c; border-radius: 8px 8px 0 0; }
+.dashboard-theme .dash-key::before { content: ""; display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.3rem; border-radius: 999px; }
+.dashboard-theme .dash-key-scans::before { background: #0b1b34; }
+.dashboard-theme .dash-key-copies::before { background: #d4a72c; }
+
+.dashboard-theme .dash-link { display: inline-flex; align-items: center; gap: 0.35rem; border: 0; background: none; color: #0b1b34; font-size: 0.875rem; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.dashboard-theme .dash-plan-line {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 0.75rem;
+  padding: 0.85rem 1.25rem; border: 1px solid var(--rs-border, #e4e9f2); border-radius: 999px;
+  background: #fff; font-size: 0.875rem; cursor: pointer; text-align: left;
+}
+.dashboard-theme .dash-plan-line:hover { background: #f8faff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-theme .dash-stat, .dashboard-theme .dash-tab { transition: none; }
+  .dashboard-theme .dash-stat:hover { transform: none; }
+}
+@media (max-width: 640px) {
+  .dashboard-theme .dash-hero { padding: 1.25rem; }
+  .dashboard-theme .dash-hero-number { font-size: 2.75rem; }
+}
