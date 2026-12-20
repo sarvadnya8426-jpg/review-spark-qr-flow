@@ -80,13 +80,16 @@ describe("review list preview", () => {
     language: "en",
     body: `Owner review number ${i}`,
   }));
+  // Folded-away reviews stay in the page (so they can animate) but are not reachable.
+  const open = () =>
+    screen.getAllByText(/Owner review number/).filter((el) => !el.closest("[inert]")).length;
 
   it("shows four reviews and a show more button", () => {
     render(<ReviewList reviews={many} />);
-    expect(screen.getAllByText(/Owner review number/)).toHaveLength(4);
+    expect(open()).toBe(4);
     fireEvent.click(screen.getByRole("button", { name: /show more \(2 more\)/i }));
-    expect(screen.getAllByText(/Owner review number/)).toHaveLength(6);
+    expect(open()).toBe(6);
     fireEvent.click(screen.getByRole("button", { name: /show less/i }));
-    expect(screen.getAllByText(/Owner review number/)).toHaveLength(4);
+    expect(open()).toBe(4);
   });
 });

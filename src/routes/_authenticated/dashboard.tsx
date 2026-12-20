@@ -26,6 +26,9 @@ import type { Tables } from "@/integrations/supabase/types";
 import "@/components/dashboard/panels.css";
 import "@/components/dashboard/dashboard-redesign.css";
 import "@/components/dashboard/mobile-polish.css";
+import "@/components/motion/motion.css";
+import { AnimatedNumber } from "@/components/motion/animated-number";
+import { SegmentedControl } from "@/components/motion/segmented-control";
 
 import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/app-header";
@@ -614,7 +617,7 @@ const analytics = useMemo(() => {
     ["Scans", analytics.scan, ScanLine],
     ["Copies", analytics.copy, Copy],
     ["Google clicks", analytics.click, MousePointerClick],
-    ["Conversion", `${conversion}%`, TrendingUp],
+    ["Conversion", conversion, TrendingUp],
   ] as const;
 
   return (
@@ -622,30 +625,17 @@ const analytics = useMemo(() => {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl text-navy">Your numbers</h2>
 
-        <div className="flex rounded-full bg-muted p-1 text-sm">
-          {(
-            [
-              { value: "today", label: "Today" },
-              { value: 7, label: "7 days" },
-              { value: 30, label: "30 days" },
-            ] as const
-          ).map((option) => (
-            <Button
-              key={option.value}
-              type="button"
-              variant="ghost"
-              aria-pressed={days === option.value}
-              onClick={() => setDays(option.value)}
-              className={`rounded-full px-3 py-1.5 transition-all sm:px-4 ${
-                days === option.value
-                  ? "bg-card text-navy shadow"
-                  : "text-muted-foreground"
-              }`}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Time range"
+          variant="soft"
+          value={days}
+          onChange={setDays}
+          options={[
+            { value: "today", label: "Today" },
+            { value: 7, label: "7 days" },
+            { value: 30, label: "30 days" },
+          ]}
+        />
       </div>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -660,7 +650,9 @@ const analytics = useMemo(() => {
               <Icon className="panel-stat-icon shrink-0" />
             </div>
 
-            <p className="mt-1 font-serif text-4xl text-navy">{value}</p>
+            <p className="mt-1 font-serif text-4xl text-navy">
+              <AnimatedNumber value={value} suffix={label === "Conversion" ? "%" : ""} />
+            </p>
           </div>
         ))}
       </div>

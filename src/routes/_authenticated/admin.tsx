@@ -3,6 +3,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
+  ChevronDown,
   Download,
   ExternalLink,
   Pencil,
@@ -30,6 +31,10 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import "@/components/dashboard/panels.css";
+import "@/components/motion/motion.css";
+import { AnimatedNumber } from "@/components/motion/animated-number";
+import { Expandable } from "@/components/motion/expandable";
+import { useFlip } from "@/components/motion/use-flip";
 import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/app-header";
 import { Skeleton } from "@/components/brand";
@@ -173,6 +178,26 @@ async function sendWeeklyReport(row: Row, phoneDigits: string) {
   else window.location.href = link;
 }
 
+type SortKey = "newest" | "scans" | "clicks" | "conversion" | "name";
+
+const SORT_LABEL: Record<SortKey, string> = {
+  newest: "Newest first",
+  scans: "Most scans",
+  clicks: "Most Google clicks",
+  conversion: "Best conversion",
+  name: "Name A to Z",
+};
+
+const rate = (r: { scans: number; clicks: number }) => (r.scans > 0 ? r.clicks / r.scans : 0);
+
+const SORTERS: Record<SortKey, (a: Row, b: Row) => number> = {
+  newest: (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+  scans: (a, b) => b.scans - a.scans || SORTERS.newest(a, b),
+  clicks: (a, b) => b.clicks - a.clicks || SORTERS.newest(a, b),
+  conversion: (a, b) => rate(b) - rate(a) || SORTERS.newest(a, b),
+  name: (a, b) => a.name.localeCompare(b.name),
+};
+
 function renewalMessage(row: Row) {
   const status = getPlanStatus(row);
   const expiry = formatDate(row.plan_expires_at);
@@ -224,6 +249,9 @@ function Admin() {
   const [loadError, setLoadError] = useState(false);
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState<PlanStatus>("All");
+  const [sort, setSort] = useState<SortKey>("newest");
+  // Cards start folded to their heading. Clicking one opens the full details.
+  const [openCards, setOpenCards] = useState<Set<string>>(new Set());
   const [edit, setEdit] = useState<Row | null>(null);
   const [reviewsFor, setReviewsFor] = useState<Row | null>(null);
   const [del, setDel] = useState<Row | null>(null);
@@ -307,12 +335,19 @@ function Admin() {
 
         return matchesSearch && matchesStatus;
       })
-      .sort(
-        (a, b) =>
-          new Date(b.created_at).getTime() -
-          new Date(a.created_at).getTime(),
-      );
-  }, [rows, q, statusFilter]);
+      .sort((a, b) => SORTERS[sort](a, b));
+  }, [rows, q, statusFilter, sort]);
+
+  function toggleCard(id: string) {
+    setOpenCards((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
+
+  // Cards glide to their new place when the order changes.
+  const listRef = useFlip<HTMLDivElement>(view.map((r) => r.id).join("|"));
 
   const totals = useMemo(
     () =>
@@ -510,7 +545,7 @@ function Admin() {
 
                 {rows ? (
                   <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-                    {item.value.toLocaleString()}
+                    <AnimatedNumber value={item.value} />
                   </p>
                 ) : (
                   <Skeleton className="mt-4 h-9 w-20" />
@@ -573,8 +608,7 @@ function Admin() {
                   <p className="text-sm text-slate-500">{item.label}</p>
                   {rows ? (
                     <p className="mt-0.5 text-2xl font-bold text-slate-900">
-                      {item.value.toLocaleString()}
-                      {"suffix" in item ? item.suffix : ""}
+                      <AnimatedNumber value={item.value} suffix={"suffix" in item ? item.suffix : ""} />
                     </p>
                   ) : (
                     <Skeleton className="mt-2 h-7 w-20" />
@@ -636,6 +670,19 @@ function Admin() {
                 <option value="Expiring Soon">Expiring in 7 days</option>
                 <option value="Expired">Expired plans</option>
                 <option value="Inactive">Inactive businesses</option>
+              </select>
+
+              <select
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-50 md:w-48"
+                aria-label="Sort businesses"
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortKey)}
+              >
+                {(Object.keys(SORT_LABEL) as SortKey[]).map((key) => (
+                  <option key={key} value={key}>
+                    {SORT_LABEL[key]}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -732,7 +779,7 @@ function Admin() {
 
           {/* Vertical business cards */}
           {rows && !loadError && view.length > 0 && (
-            <div className="grid grid-cols-1 gap-5">
+            <div ref={listRef} className="relative grid grid-cols-1 gap-5">
               {view.map((r) => {
                 const phoneDigits = normalizePhone(r.mobile_number);
                 const hasPhone =
@@ -753,10 +800,20 @@ function Admin() {
                 return (
                   <article
                     key={r.id}
+                    data-flip-id={r.id}
                     className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition duration-200 hover:border-slate-300 hover:shadow-md"
                   >
                     {/* Card heading */}
-                    <div className="flex flex-col gap-4 border-b border-slate-100 bg-gradient-to-r from-white via-white to-slate-50/80 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
+                    <div
+                      className={`flex cursor-pointer flex-col gap-4 bg-gradient-to-r from-white via-white to-slate-50/80 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6 ${
+                        openCards.has(r.id) ? "border-b border-slate-100" : ""
+                      }`}
+                      onClick={(event) => {
+                        // Links, buttons and the Active switch keep doing their own job.
+                        if ((event.target as HTMLElement).closest("a,button,input,[role=switch]")) return;
+                        toggleCard(r.id);
+                      }}
+                    >
                       <div className="flex min-w-0 items-start gap-4">
                         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-lg font-bold text-white shadow-sm">
                           {r.name?.trim().charAt(0).toUpperCase() || "B"}
@@ -805,7 +862,8 @@ function Admin() {
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 sm:min-w-36 sm:justify-center">
+                      <div className="flex items-center gap-3">
+<div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 sm:min-w-36 sm:justify-center">
                         <div>
                           <p className="text-xs text-slate-500">
                             Account status
@@ -826,8 +884,19 @@ function Admin() {
                           aria-label={`Active status for ${r.name}`}
                         />
                       </div>
+                      <button
+                        type="button"
+                        className="card-chevron"
+                        aria-expanded={openCards.has(r.id)}
+                        aria-label={`${openCards.has(r.id) ? "Hide" : "Show"} details for ${r.name}`}
+                        onClick={() => toggleCard(r.id)}
+                      >
+                        <ChevronDown className="h-5 w-5" />
+                      </button>
+                      </div>
                     </div>
 
+                    <Expandable open={openCards.has(r.id)}>
                     {/* Contact and subscription information */}
                     <div className="grid grid-cols-1 gap-6 p-5 sm:p-6 lg:grid-cols-2">
                       <div>
@@ -982,7 +1051,6 @@ function Admin() {
                         </div>
                       </div>
                     </div>
-
                     {/* Activity statistics */}
                     <div className="border-y border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-6">
                       <div className="mb-3 flex items-center gap-2">
@@ -1000,7 +1068,7 @@ function Admin() {
     </div>
     <div className="mt-2 min-w-0 sm:mt-0">
       <p className="text-lg font-bold tabular-nums text-slate-900 sm:text-xl">
-        {r.scans.toLocaleString()}
+        <AnimatedNumber value={r.scans} />
       </p>
       <p className="text-xs text-slate-500">QR scans</p>
     </div>
@@ -1012,7 +1080,7 @@ function Admin() {
     </div>
     <div className="mt-2 min-w-0 sm:mt-0">
       <p className="text-lg font-bold tabular-nums text-slate-900 sm:text-xl">
-        {r.copies.toLocaleString()}
+        <AnimatedNumber value={r.copies} />
       </p>
       <p className="text-xs text-slate-500">Reviews copied</p>
     </div>
@@ -1024,7 +1092,7 @@ function Admin() {
     </div>
     <div className="mt-2 min-w-0 sm:mt-0">
       <p className="text-lg font-bold tabular-nums text-slate-900 sm:text-xl">
-        {r.clicks.toLocaleString()}
+        <AnimatedNumber value={r.clicks} />
       </p>
       <p className="text-xs text-slate-500">Google clicks</p>
     </div>
@@ -1036,9 +1104,7 @@ function Admin() {
     </div>
     <div className="mt-2 min-w-0 sm:mt-0">
       <p className="text-lg font-bold tabular-nums text-slate-900 sm:text-xl">
-        {r.scans > 0
-          ? `${Math.round((r.clicks / r.scans) * 100)}%`
-          : "0%"}
+        <AnimatedNumber value={r.scans > 0 ? Math.round((r.clicks / r.scans) * 100) : 0} suffix="%" />
       </p>
       <p className="text-xs text-slate-500">Conversion</p>
     </div>
@@ -1095,6 +1161,7 @@ function Admin() {
                         </Button>
                       </div>
                     </div>
+                    </Expandable>
                   </article>
                 );
               })}

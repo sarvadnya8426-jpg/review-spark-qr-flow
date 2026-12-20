@@ -1,6 +1,14 @@
 import { useState } from "react";
+import { Expandable } from "@/components/motion/expandable";
+import { SegmentedControl } from "@/components/motion/segmented-control";
 import { PREVIEW_COUNT } from "@/lib/prewritten";
 import type { Lang } from "@/lib/review";
+
+const LANG_OPTIONS = [
+  ["en", "EN"],
+  ["hi", "हिंदी"],
+  ["mr", "मराठी"],
+] as const;
 
 export type ReadOnlyReview = { id: string; language: string; body: string };
 
@@ -9,41 +17,32 @@ export function ReviewList({ reviews }: { reviews: ReadOnlyReview[] }) {
   const [lang, setLang] = useState<Lang>("en");
   const [expanded, setExpanded] = useState(false);
   const all = reviews.filter((review) => review.language === lang);
-  const visible = expanded ? all : all.slice(0, PREVIEW_COUNT);
 
   return (
     <div className="mt-4">
-      <div className="grid grid-cols-3 gap-2">
-        {(
-          [
-            ["en", "EN"],
-            ["hi", "हिंदी"],
-            ["mr", "मराठी"],
-          ] as const
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={lang === key}
-            onClick={() => {
-              setLang(key);
-              setExpanded(false);
-            }}
-            className={lang === key ? "btn-gold !py-2" : "btn-outline !py-2"}
-          >
-            {label} ({reviews.filter((r) => r.language === key).length})
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        label="Language"
+        value={lang}
+        onChange={(key) => {
+          setLang(key);
+          setExpanded(false);
+        }}
+        options={LANG_OPTIONS.map(([key, label]) => ({
+          value: key,
+          label: `${label} (${reviews.filter((r) => r.language === key).length})`,
+        }))}
+      />
 
-      {visible.length === 0 ? (
+      {all.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">No reviews added in this language yet.</p>
       ) : (
-        <ul className="mt-3 max-h-96 space-y-2 overflow-y-auto">
-          {visible.map((review) => (
-            <li key={review.id} lang={lang} className="rounded-xl border border-border p-3 text-sm">
-              {review.body}
-            </li>
+        <ul className="mt-3 max-h-96 overflow-y-auto">
+          {all.map((review, index) => (
+            <Expandable key={review.id} as="li" open={expanded || index < PREVIEW_COUNT}>
+              <div lang={lang} className="mb-2 rounded-xl border border-border p-3 text-sm">
+                {review.body}
+              </div>
+            </Expandable>
           ))}
         </ul>
       )}

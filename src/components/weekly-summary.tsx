@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { AnimatedNumber } from "@/components/motion/animated-number";
 import { changeText, weeklyCounts, type WeeklyEvent } from "@/lib/weekly";
 
 export function WeeklySummary({ events }: { events: WeeklyEvent[] }) {
@@ -16,7 +17,9 @@ export function WeeklySummary({ events }: { events: WeeklyEvent[] }) {
       <dl className="mt-4 grid grid-cols-3 gap-3 text-center">
         {items.map(([label, now, before]) => (
           <div key={label} className="rounded-xl border border-border p-3">
-            <dd className="text-2xl font-semibold tabular-nums text-navy">{now}</dd>
+            <dd className="text-2xl font-semibold tabular-nums text-navy">
+              <AnimatedNumber value={now} />
+            </dd>
             <dt className="text-xs font-medium">{label}</dt>
             <p className="mt-1 text-[11px] text-muted-foreground">{changeText(now, before)}</p>
           </div>

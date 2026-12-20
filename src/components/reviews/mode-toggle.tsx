@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { SegmentedControl } from "@/components/motion/segmented-control";
 import { toReviewMode, type ReviewMode } from "@/lib/prewritten";
 
 export function ModeToggle({
@@ -52,24 +53,15 @@ export function ModeToggle({
   }
 
   return (
-    <div className="grid grid-cols-2 gap-2" role="group" aria-label="Review mode">
-      {(
-        [
-          ["keywords", "Keywords"],
-          ["prewritten", "Pre-written"],
-        ] as const
-      ).map(([value, label]) => (
-        <button
-          key={value}
-          type="button"
-          disabled={busy || mode === null}
-          aria-pressed={mode === value}
-          onClick={() => void choose(value)}
-          className={mode === value ? "btn-gold !py-2" : "btn-outline !py-2"}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+    <SegmentedControl
+      label="Review mode"
+      value={mode}
+      disabled={busy || mode === null}
+      onChange={(next) => void choose(next)}
+      options={[
+        { value: "keywords", label: "Keywords" },
+        { value: "prewritten", label: "Pre-written" },
+      ]}
+    />
   );
 }

@@ -2,11 +2,20 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { Expandable } from "@/components/motion/expandable";
+import { SegmentedControl } from "@/components/motion/segmented-control";
+import { useUndoableDelete } from "@/components/motion/use-undoable-delete";
 import { MAX_BULK, parseBulkReviews } from "@/lib/bulk-reviews";
 import { PREVIEW_COUNT } from "@/lib/prewritten";
 import type { Lang } from "@/lib/review";
 
 type Review = Tables<"prewritten_reviews">;
+
+const LANG_OPTIONS = [
+  ["en", "EN"],
+  ["hi", "हिंदी"],
+  ["mr", "मराठी"],
+] as const;
 
 /** For the admin, and owners the admin has allowed. */
 export function PrewrittenManager({ businessId }: { businessId: string }) {
@@ -80,42 +89,30 @@ export function PrewrittenManager({ businessId }: { businessId: string }) {
     await load();
   }
 
-  async function remove(id: string) {
-    if (!window.confirm("Delete this review?")) return;
+  const { pending, remove: removeWithUndo } = useUndoableDelete(async (id) => {
     const { error } = await supabase.from("prewritten_reviews").delete().eq("id", id);
-    if (error) toast.error("Couldn't delete the review.");
-    if (editing === id) reset();
     await load();
-  }
+    return !error;
+  });
 
   const inLang = reviews.filter((review) => review.language === lang);
-  const visible = expanded ? inLang : inLang.slice(0, PREVIEW_COUNT);
+  const live = inLang.filter((review) => !pending.has(review.id));
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-3 gap-2">
-        {(
-          [
-            ["en", "EN"],
-            ["hi", "हिंदी"],
-            ["mr", "मराठी"],
-          ] as const
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={lang === key}
-            onClick={() => {
-              setLang(key);
-              setExpanded(false);
-              reset();
-            }}
-            className={lang === key ? "btn-gold !py-2" : "btn-outline !py-2"}
-          >
-            {label} ({reviews.filter((r) => r.language === key).length})
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        label="Language"
+        value={lang}
+        onChange={(key) => {
+          setLang(key);
+          setExpanded(false);
+          reset();
+        }}
+        options={LANG_OPTIONS.map(([key, label]) => ({
+          value: key,
+          label: `${label} (${reviews.filter((r) => r.language === key).length})`,
+        }))}
+      />
 
       {bulk === null ? (
         <>
@@ -205,41 +202,50 @@ export function PrewrittenManager({ businessId }: { businessId: string }) {
         Add many different reviews. Identical reviews may be removed by Google.
       </p>
 
-      <ul className="space-y-2">
-        {visible.map((review) => (
-          <li key={review.id} className="rounded-xl border border-border p-3 text-sm">
-            <p lang={lang}>{review.body}</p>
-            <p className="mt-1 text-xs text-muted-foreground">Used {review.use_count} times</p>
-            <div className="mt-2 flex gap-4 font-medium">
-              <button
-                type="button"
-                className="text-navy underline"
-                onClick={() => {
-                  setEditing(review.id);
-                  setText(review.body);
-                }}
-              >
-                Edit
-              </button>
-              <button
-                type="button"
-                className="text-destructive underline"
-                onClick={() => void remove(review.id)}
-              >
-                Delete
-              </button>
+      <ul>
+        {inLang.map((review) => (
+          <Expandable
+            key={review.id}
+            as="li"
+            open={live.includes(review) && (expanded || live.indexOf(review) < PREVIEW_COUNT)}
+          >
+            <div className="mb-2 rounded-xl border border-border p-3 text-sm">
+              <p lang={lang}>{review.body}</p>
+              <p className="mt-1 text-xs text-muted-foreground">Used {review.use_count} times</p>
+              <div className="mt-2 flex gap-4 font-medium">
+                <button
+                  type="button"
+                  className="text-navy underline"
+                  onClick={() => {
+                    setEditing(review.id);
+                    setText(review.body);
+                  }}
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  className="text-destructive underline"
+                  onClick={() => {
+                    if (editing === review.id) reset();
+                    removeWithUndo(review.id, "Review");
+                  }}
+                >
+                  Delete
+                </button>
+              </div>
             </div>
-          </li>
+          </Expandable>
         ))}
       </ul>
 
-      {inLang.length > PREVIEW_COUNT && (
+      {live.length > PREVIEW_COUNT && (
         <button
           type="button"
           className="text-sm font-medium text-navy underline"
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? "Show less" : `Show more (${inLang.length - PREVIEW_COUNT} more)`}
+          {expanded ? "Show less" : `Show more (${live.length - PREVIEW_COUNT} more)`}
         </button>
       )}
     </div>

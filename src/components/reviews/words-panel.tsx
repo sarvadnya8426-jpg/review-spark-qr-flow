@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useUndoableDelete } from "@/components/motion/use-undoable-delete";
 import { toast } from "sonner";
 import { Check, Loader2, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -86,17 +87,11 @@ export function WordsPanel({
     onChange();
   }
 
-  async function remove(id: string) {
+  const { pending, remove: removeWithUndo } = useUndoableDelete(async (id) => {
     const { error } = await supabase.from("tags").delete().eq("id", id);
-
-    if (error) {
-      toast.error("Couldn't remove word.");
-      return;
-    }
-
-    toast.success("Word removed");
-    onChange();
-  }
+    if (!error) onChange();
+    return !error;
+  });
 
   return (
     <section id="words" className="animate-fade-up border-t border-border pt-6">
@@ -154,29 +149,38 @@ export function WordsPanel({
       ) : (
         <ul className="mt-3 flex flex-wrap gap-2">
           {custom.map((tag) => (
-            <li key={tag.id} className="chip" data-selected="true">
-              {tag.label_en}
-              {tag.label_hi && (
-                <span lang="hi" className="opacity-70">
-                  · {tag.label_hi}
-                </span>
-              )}
-              {tag.label_mr && (
-                <span lang="mr" className="opacity-70">
-                  · {tag.label_mr}
-                </span>
-              )}
+            <li
+              key={tag.id}
+              className="chip-slot"
+              data-removing={pending.has(tag.id)}
+              inert={pending.has(tag.id)}
+            >
+              <div className="chip-slot-inner">
+                <span className="chip" data-selected="true">
+                  {tag.label_en}
+                  {tag.label_hi && (
+                    <span lang="hi" className="opacity-70">
+                      · {tag.label_hi}
+                    </span>
+                  )}
+                  {tag.label_mr && (
+                    <span lang="mr" className="opacity-70">
+                      · {tag.label_mr}
+                    </span>
+                  )}
 
-              {!readOnly && (
-                <Button
-                  variant="ghost"
-                  onClick={() => void remove(tag.id)}
-                  aria-label={`Remove ${tag.label_en}`}
-                  className="ml-1 hover:text-destructive"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              )}
+                  {!readOnly && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => removeWithUndo(tag.id, tag.label_en)}
+                      aria-label={`Remove ${tag.label_en}`}
+                      className="ml-1 hover:text-destructive"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  )}
+                </span>
+              </div>
             </li>
           ))}
         </ul>

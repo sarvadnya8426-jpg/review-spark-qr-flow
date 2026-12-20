@@ -1,0 +1,179 @@
+/* Button press: a quick squeeze on every dashboard button and link-button. */
+.dashboard-theme button:not(:disabled),
+.dashboard-theme a.btn-gold,
+.dashboard-theme a.btn-outline,
+.dashboard-theme a[class*="rounded-xl"],
+.dashboard-theme .panel-nav {
+  transition:
+    transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 200ms,
+    background-color 200ms,
+    color 200ms,
+    border-color 200ms,
+    filter 200ms;
+}
+.dashboard-theme button:not(:disabled):active,
+.dashboard-theme a.btn-gold:active,
+.dashboard-theme a.btn-outline:active,
+.dashboard-theme a[class*="rounded-xl"]:active,
+.dashboard-theme .panel-nav:active {
+  transform: scale(0.96);
+}
+
+/* Wide rows and the sliding pills should not shrink when pressed. */
+.dashboard-theme .expand-toggle:active,
+.dashboard-theme .seg-btn:active { transform: none; }
+
+/* Segmented control with a sliding indicator. */
+.dashboard-theme .seg {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: #eef1f7;
+  isolation: isolate;
+}
+.dashboard-theme .seg-indicator {
+  position: absolute;
+  inset: 0.25rem auto 0.25rem 0;
+  z-index: 0;
+  border-radius: 999px;
+}
+.dashboard-theme .seg-indicator[data-ready="true"] {
+  transition:
+    transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dashboard-theme .seg-gold .seg-indicator {
+  background: var(--gradient-gold);
+  box-shadow: 0 4px 14px -4px color-mix(in oklab, var(--gold) 55%, transparent);
+}
+.dashboard-theme .seg-soft .seg-indicator {
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(11, 27, 52, 0.12);
+}
+.dashboard-theme .seg-btn {
+  position: relative;
+  z-index: 1;
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #4b5a72;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dashboard-theme .seg-btn[aria-pressed="true"] {
+  color: var(--navy, #0b1b34);
+}
+.dashboard-theme .seg-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.dashboard-theme .seg-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Expanding sections. */
+.dashboard-theme .expandable {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 240ms ease,
+    visibility 0s linear 320ms;
+}
+.dashboard-theme .expandable[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 240ms ease 60ms,
+    visibility 0s;
+}
+.dashboard-theme .expandable-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dashboard-theme .expand-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.7rem 1.5rem;
+  border: 0;
+  border-bottom: 1px solid #eef1f7;
+  background: #fafbfe;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dashboard-theme .expand-toggle:hover {
+  background: #f4f6fb;
+}
+.dashboard-theme .expand-toggle svg {
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dashboard-theme .expand-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.dashboard-theme .card-chevron {
+  display: inline-flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #fff;
+  color: #64748b;
+}
+.dashboard-theme .card-chevron:hover { background: #f8fafc; color: #0f172a; }
+.dashboard-theme .card-chevron svg { transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.dashboard-theme .card-chevron[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+/* Words slide away and back when deleted and undone. */
+.dashboard-theme .chip-slot {
+  display: grid;
+  grid-template-columns: 1fr;
+  transition:
+    grid-template-columns 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 220ms ease,
+    margin 280ms;
+}
+.dashboard-theme .chip-slot[data-removing="true"] {
+  grid-template-columns: 0fr;
+  margin-right: -0.5rem;
+  opacity: 0;
+  pointer-events: none;
+}
+.dashboard-theme .chip-slot-inner {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-theme *,
+  .dashboard-theme *::before,
+  .dashboard-theme *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
